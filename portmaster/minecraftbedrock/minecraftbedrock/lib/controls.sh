@@ -1,25 +1,31 @@
 #!/bin/bash
 # SDL consumers share one database. The legacy evdev database is separate.
 
+mcpe_has_input_device() {
+  local expected="$1" ev_name
+  if grep -Fxq "N: Name=\"$expected\"" "${MCPE_PROBE_ROOT:-}/proc/bus/input/devices" 2>/dev/null; then
+    return 0
+  fi
+  for ev_name in "${MCPE_PROBE_ROOT:-}"/sys/class/input/event*/device/name; do
+    [ -r "$ev_name" ] && [ "$(cat "$ev_name" 2>/dev/null)" = "$expected" ] && return 0
+  done
+  return 1
+}
+
 mcpe_sdl_mappings() { # ordered mapping lines; later entries override earlier ones
-  local mapping
+  local mapping expected_pad
   for mapping in "${GAMEDIR:?}"/controls/*.sdl.gamecontrollerdb.txt; do
-    # This GPIO GUID is shared by unrelated pads. Its measured legacy map
-    # belongs only to Knulli's named controller, never to every H700 device.
+    # This GPIO GUID is shared by unrelated pads. Measured Knulli H700 maps
+    # belong only to the matching named controller, never to every H700 device.
+    expected_pad=""
     case "$mapping" in
-      */rg34xxsp.sdl.gamecontrollerdb.txt)
-        if [ "${MCPE_CFW:-}" = knulli ] && [ "${MCPE_HOST_PROFILE:-}" = h700 ]; then
-          if ! grep -Fxq 'N: Name="Anbernic RG34XX-SP Controller"' "${MCPE_PROBE_ROOT:-}/proc/bus/input/devices" 2>/dev/null; then
-            found_rg34_input=0
-            for ev_name in "${MCPE_PROBE_ROOT:-}"/sys/class/input/event*/device/name; do
-              [ -r "$ev_name" ] && [ "$(cat "$ev_name" 2>/dev/null)" = "Anbernic RG34XX-SP Controller" ] && { found_rg34_input=1; break; }
-            done
-            [ "$found_rg34_input" = 1 ] || continue
-          fi
-        else
-          continue
-        fi ;;
+      */rg34xxsp.sdl.gamecontrollerdb.txt) expected_pad="Anbernic RG34XX-SP Controller" ;;
+      */rg35xxh.sdl.gamecontrollerdb.txt)  expected_pad="Anbernic RG35XX-H Controller" ;;
     esac
+    if [ -n "$expected_pad" ]; then
+      [ "${MCPE_CFW:-}" = knulli ] && [ "${MCPE_HOST_PROFILE:-}" = h700 ] || continue
+      mcpe_has_input_device "$expected_pad" || continue
+    fi
     [ -f "$mapping" ] && cat "$mapping"
   done
   if [ -n "${sdl_controllerconfig:-}" ]; then

@@ -557,6 +557,50 @@ def test_an_empty_update_channel_tells_the_player_what_to_do():
     assert "change Update channel in Settings" in selector
 
 
+def test_rg35xxh_mapping_and_guid_name_genmap_skip():
+    """Issue #44: RG35XX-H shares GUID 19000000010000000100000000010000 with
+    RG34XX-SP. Both need dedicated named entries, and genmap --skip-db must
+    only skip matching (guid, name) pairs rather than hiding new H700 pads."""
+    import subprocess
+    import sys
+    import tempfile
+
+    rg35xxh = ROOT / "portmaster/minecraftbedrock/minecraftbedrock/controls/rg35xxh.gamecontrollerdb.txt"
+    text = rg35xxh.read_text(encoding="utf-8")
+    assert "19000000010000000100000000010000,Anbernic RG35XX-H Controller," in text
+
+    launcher = (PAYLOAD / "run_bedrock.sh").read_text(encoding="utf-8")
+    assert 'genmap.py" --skip-db "$GAMEPAD_DB"' in launcher
+
+    genmap = PAYLOAD / "genmap.py"
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        db = tmp / "db.txt"
+        db.write_text(
+            "19000000010000000100000000010000,Anbernic RG34XX-SP Controller,a:b1,\n",
+            encoding="utf-8",
+        )
+        devs = tmp / "devices"
+        devs.write_text(
+            "I: Bus=0019 Vendor=0001 Product=0001 Version=0100\n"
+            'N: Name="Anbernic RG34XX-SP Controller"\n'
+            "B: KEY=400000000 1fff000000000000 0 0 c000000000000 2\n"
+            "B: ABS=3003c\n\n"
+            "I: Bus=0019 Vendor=0001 Product=0001 Version=0100\n"
+            'N: Name="Anbernic RG40XX-H Controller"\n'
+            "B: KEY=400000000 1fff000000000000 0 0 c000000000000 2\n"
+            "B: ABS=3003c\n\n",
+            encoding="utf-8",
+        )
+        out = subprocess.check_output(
+            [sys.executable, str(genmap), "--devices", str(devs), "--skip-db", str(db)],
+            text=True,
+        )
+        lines = [line.strip() for line in out.splitlines() if line.strip()]
+        assert len(lines) == 1, lines
+        assert ",Anbernic RG40XX-H Controller," in lines[0]
+
+
 if __name__ == "__main__":
     test_generic_h700_controller_aliases_are_name_disambiguated()
     test_menu_failure_does_not_silently_autoplay()
@@ -575,4 +619,5 @@ if __name__ == "__main__":
     test_the_port_states_what_this_release_claims_for_the_firmware()
     test_the_rgds_edition_declares_itself_experimental()
     test_an_empty_update_channel_tells_the_player_what_to_do()
+    test_rg35xxh_mapping_and_guid_name_genmap_skip()
     print("portability contract tests passed")

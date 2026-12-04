@@ -1,5 +1,18 @@
 # Changelog
 
+## v2.1.1
+
+Controller & Linux helper patch release following `v2.1.0`:
+
+- Fixed Anbernic RG35XX-H support on Knulli Scarab ([#44](https://github.com/DankMiimer/minecraft-bedrock-handheld-port/issues/44)):
+  added `controls/rg35xxh.gamecontrollerdb.txt` (`legacy` evdev mapping) and
+  `controls/rg35xxh.sdl.gamecontrollerdb.txt` (standalone SDL2 fallback), and
+  updated `genmap.py --skip-db` + `run_bedrock.sh` to skip `(guid, name)`
+  pairs rather than skipping distinct H700 controllers that share the generic
+  `19000000010000000100000000010000` GPIO GUID.
+- Updated `tools/mcbedrock-get/build-appimage.sh` for current `python3.11.17`
+  base AppImage assets and `a+rX` permissions before packing.
+
 ## v2.1.0
 
 Unified **Bedrock + Horizon (Rust Edition)** handheld release, atomic updater

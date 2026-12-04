@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "horizon.aarch64",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "name": "Horizon (Rust Edition)",
   "payload": "horizon",
   "entrypoint": "Horizon.sh",

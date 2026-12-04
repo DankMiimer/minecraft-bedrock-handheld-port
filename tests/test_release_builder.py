@@ -49,6 +49,7 @@ with tempfile.TemporaryDirectory(prefix="release-test-") as tmpstr:
     subprocess.run([
         sys.executable, str(ROOT / "scripts" / "build_releases.py"),
         "--version", "9.9.9-test", "--out-dir", str(out),
+        "--base-index", str(tmp / "no-base-index.json"),
         "--rgds-client", str(artifacts / "client"),
         "--standard-arm64-client", str(artifacts / "standard-arm64"),
         "--standard-armhf-client", str(artifacts / "standard-armhf"),

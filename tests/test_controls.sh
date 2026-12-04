@@ -45,6 +45,20 @@ for role in a:b4 b:b3 x:b5 y:b6; do
   case ",$line," in *",$role,"*) ;; *) echo "RG34XX-SP fallback lacks $role: $line" >&2; exit 1 ;; esac
 done
 
+# Issue #44: RG35XX-H on Knulli H700 shares the generic GPIO GUID with RG34XX-SP
+# and must receive its own named SDL fallback when present, never on other pads.
+cp "$ROOT/portmaster/minecraftbedrock/minecraftbedrock/controls/rg35xxh.sdl.gamecontrollerdb.txt" "$GAMEDIR/controls/"
+mcpe_prepare_controls
+! grep -q 'Anbernic RG35XX-H Controller' "$MCPE_CONTROLLER_MAPPING_FILE"
+printf 'N: Name="Anbernic RG35XX-H Controller"\n' >"$MCPE_PROBE_ROOT/proc/bus/input/devices"
+mcpe_prepare_controls
+grep -q 'Anbernic RG35XX-H Controller' "$MCPE_CONTROLLER_MAPPING_FILE"
+! grep -q 'Anbernic RG34XX-SP Controller' "$MCPE_CONTROLLER_MAPPING_FILE"
+line35h="$(grep 'Anbernic RG35XX-H Controller' "$MCPE_CONTROLLER_MAPPING_FILE")"
+for role in a:b4 b:b3 x:b5 y:b6; do
+  case ",$line35h," in *",$role,"*) ;; *) echo "RG35XX-H fallback lacks $role: $line35h" >&2; exit 1 ;; esac
+done
+
 # Empty firmware mappings are idempotent too.
 unset sdl_controllerconfig SDL_GAMECONTROLLERCONFIG MCPE_CONTROLS_PREPARED
 SDL_GAMECONTROLLERCONFIG_FILE="$TEMP/absent"

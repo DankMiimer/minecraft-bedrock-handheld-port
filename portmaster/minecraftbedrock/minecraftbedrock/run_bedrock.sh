@@ -283,8 +283,7 @@ done
 # button numbering). Users on untested devices get working default controls;
 # the generated line is logged so it can be contributed back.
 if [ "$GAMEWINDOW_INPUT_BACKEND" = legacy ] && command -v python3 >/dev/null 2>&1; then
-  KNOWN_GUIDS="$(cut -d, -f1 "$GAMEPAD_DB" 2>/dev/null | tr '\n' ' ')"
-  GENERATED="$(python3 "$GAMEDIR/genmap.py" $KNOWN_GUIDS 2>/dev/null)"
+  GENERATED="$(python3 "$GAMEDIR/genmap.py" --skip-db "$GAMEPAD_DB" 2>/dev/null)"
   if [ -n "$GENERATED" ]; then
     echo "Auto-generated controller mapping (please report/contribute):"
     echo "$GENERATED"

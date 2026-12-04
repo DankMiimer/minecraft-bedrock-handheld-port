@@ -107,7 +107,7 @@ Left/Right changes settings.
 
 Install the optional `horizon-aarch64` package directly from the launcher's
 **Install Horizon (Rust Edition)** item over Wi-Fi, or extract
-`horizon-aarch64-v2.1.0.zip` into your storage root so `Horizon.sh` and
+`horizon-aarch64-v2.1.1.zip` into your storage root so `Horizon.sh` and
 `horizon/` sit beside `minecraftbedrock/`. Prepare the assets from your own
 Java Edition 26.3 installation (`horizon-prepare` or `Install_Assets`) into
 `ports/horizon/resources/`. **No game files are included.** Once prepared,

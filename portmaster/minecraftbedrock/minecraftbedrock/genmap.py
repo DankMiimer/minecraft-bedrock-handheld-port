@@ -5,9 +5,13 @@ using the SAME button numbering as mcpelauncher's linux-gamepad backend
 wrapping to codes 0..287 afterwards; axes indexed ascending over non-hat ABS
 codes; hats numbered over ABS_HAT pairs).
 
-Reads /proc/bus/input/devices, prints one mapping line per gamepad-like
-device. Optionally pass existing-GUIDs as arguments to skip known pads.
+Reads /proc/bus/input/devices (or --devices), prints one mapping line per
+gamepad-like device. Use --skip-db PATH to skip (guid, name) entries already
+in an existing database without hiding other devices that share a generic GUID;
+bare positional arguments remain supported as GUID-only skips.
 """
+import argparse
+import pathlib
 import sys
 
 BTN_JOYSTICK = 0x120  # 288
@@ -95,24 +99,48 @@ def gen_mapping(dev):
     return f'{guid},{dev["name"]},' + ",".join(parts) + ","
 
 
-def main():
-    skip_guids = {g.strip().lower() for g in sys.argv[1:] if g.strip()}
+def load_skip_db(path):
+    pairs = set()
+    p = pathlib.Path(path)
+    if not p.is_file():
+        return pairs
+    for raw in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split(",", 2)
+        if len(parts) >= 2 and parts[0].strip():
+            pairs.add((parts[0].strip().lower(), parts[1].strip()))
+    return pairs
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--skip-db", action="append", default=[])
+    parser.add_argument("--devices", default="/proc/bus/input/devices")
+    parser.add_argument("skip_guids", nargs="*")
+    args = parser.parse_args(argv)
+    skip_guids = {g.strip().lower() for g in args.skip_guids if g.strip()}
+    skip_pairs = set()
+    for db_path in args.skip_db:
+        skip_pairs.update(load_skip_db(db_path))
     devs, cur = [], {}
-    for line in open("/proc/bus/input/devices"):
-        line = line.rstrip("\n")
-        if not line:
-            if cur: devs.append(cur); cur = {}
-        elif line.startswith("I:"):
-            for kv in line[2:].split():
-                k, _, v = kv.partition("=")
-                cur[{"Bus": "bus", "Vendor": "vendor",
-                     "Product": "product", "Version": "version"}.get(k, k)] = int(v, 16)
-        elif line.startswith("N: Name="):
-            cur["name"] = line.split("=", 1)[1].strip('"')
-        elif line.startswith("B: KEY="):
-            cur["KEY"] = parse_bitmap(line.split("=", 1)[1].split())
-        elif line.startswith("B: ABS="):
-            cur["ABS"] = parse_bitmap(line.split("=", 1)[1].split())
+    with open(args.devices, encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            line = line.rstrip("\n")
+            if not line:
+                if cur: devs.append(cur); cur = {}
+            elif line.startswith("I:"):
+                for kv in line[2:].split():
+                    k, _, v = kv.partition("=")
+                    cur[{"Bus": "bus", "Vendor": "vendor",
+                         "Product": "product", "Version": "version"}.get(k, k)] = int(v, 16)
+            elif line.startswith("N: Name="):
+                cur["name"] = line.split("=", 1)[1].strip('"')
+            elif line.startswith("B: KEY="):
+                cur["KEY"] = parse_bitmap(line.split("=", 1)[1].split())
+            elif line.startswith("B: ABS="):
+                cur["ABS"] = parse_bitmap(line.split("=", 1)[1].split())
     if cur: devs.append(cur)
 
     for d in devs:
@@ -123,7 +151,9 @@ def main():
         if 0x130 not in keys or (not nonhat and ABS_HAT0X not in absbits):
             continue
         line = gen_mapping(d)
-        if line.split(",", 1)[0].lower() in skip_guids:
+        guid = line.split(",", 1)[0].lower()
+        name = d.get("name", "")
+        if guid in skip_guids or (guid, name) in skip_pairs:
             continue
         print(line)
 
