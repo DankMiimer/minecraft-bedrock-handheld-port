@@ -259,26 +259,7 @@ mcpe_migrate_shared_data() {
   # migration awaiting its first clean launch. Only the former is rolled back.
   mcpe_recover_incomplete_migration "$pending" || return 1
 
-  # The dedicated RGDS edition is installed beside a legacy 1.x standard
-  # payload. Adopt that old data when the new RGDS payload has none of its own,
-  # and stop on ambiguity instead of combining two installations.
   migration_source_root="$GAMEDIR"
-  legacy_standard="$ports_root/minecraftbedrock"
-  if [ "${MCPE_EDITION_ID:-}" = minecraftbedrock.rgds ] &&
-     [ "$legacy_standard" != "$GAMEDIR" ] && [ -d "$legacy_standard" ]; then
-    for item in apk versions profiles backups; do
-      [ -d "$GAMEDIR/$item" ] && [ ! -L "$GAMEDIR/$item" ] &&
-        ! mcpe_is_empty_dir "$GAMEDIR/$item" && current_has_data=1
-      [ -d "$legacy_standard/$item" ] && [ ! -L "$legacy_standard/$item" ] &&
-        ! mcpe_is_empty_dir "$legacy_standard/$item" && legacy_has_data=1
-    done
-    if [ "$current_has_data" = 1 ] && [ "$legacy_has_data" = 1 ]; then
-      echo "shared-data migration: both RGDS and legacy standard payloads contain data" >&2
-      echo "No files were changed. Move one installation aside and relaunch." >&2
-      return 1
-    fi
-    [ "$legacy_has_data" = 1 ] && migration_source_root="$legacy_standard"
-  fi
 
   if [ ! -d "$MCPE_SHARED_ROOT" ]; then
     mkdir -p "$MCPE_SHARED_ROOT" || return 1

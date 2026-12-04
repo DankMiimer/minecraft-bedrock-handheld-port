@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.2.0
+
+Cleanup and simplification release following `v2.1.1`:
+
+- **Removed the discontinued RGDS dual-screen companion edition (`minecraftbedrock-rgds` / `bottomscreen/`)**
+  and **removed the standalone desktop `mcbedrock-get` helper** (`tools/mcbedrock-get/`,
+  Windows EXE, and Linux AppImage).
+- **Retained full Standard edition + Horizon (Rust Edition) support on Anbernic RG DS**
+  (ROCKNIX/Sway primary screen, `profile=rgds`, `DSI-2` display placement, and
+  `retrogame_joypad` input).
+- Players can obtain their owned APKs directly through the launcher's built-in
+  **Get APK from Google Play** flow (on supported 64-bit H700 systems) or by
+  placing official APK/split sets into `ports/minecraftbedrock-data/apk/`.
+
 ## v2.1.1
 
 Controller & Linux helper patch release following `v2.1.0`:

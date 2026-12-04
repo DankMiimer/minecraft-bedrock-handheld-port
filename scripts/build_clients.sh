@@ -28,5 +28,4 @@ build_one() {
 }
 build_one aarch64 standard "$OUT/mcpelauncher-client.aarch64.standard"
 build_one armhf standard "$OUT/mcpelauncher-client.armhf.standard"
-build_one aarch64 rgds "$OUT/mcpelauncher-client.aarch64.rgds"
 echo "Pinned client artifacts built in $OUT"

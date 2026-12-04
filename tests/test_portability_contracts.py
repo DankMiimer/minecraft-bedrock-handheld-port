@@ -62,14 +62,6 @@ def test_knulli_and_rocknix_close_es_during_bedrock():
     assert "systemctl stop essway.service" in stop
     assert 'stopped_cfw" = rocknix' in restore
     assert "systemctl start essway.service" in restore
-    rgds_entry = (ROOT / "bottomscreen/release/Minecraft Bedrock RGDS.sh").read_text(
-        encoding="utf-8"
-    )
-    assert "systemd-run --quiet --scope --collect --unit=" in rgds_entry
-    # systemd 255 rejects --wait together with --scope. Scope mode already
-    # keeps systemd-run in the foreground until its command exits.
-    assert "--scope --collect --wait" not in rgds_entry
-    assert "MCPE_ROCKNIX_SCOPE=1" in rgds_entry
     assert "swaymsg exit" not in stop
     # Menu-less launches must get the same handoff before the game starts.
     launch = launcher.index('bash "$GAMEDIR/run_bedrock.sh"')
@@ -522,32 +514,6 @@ def test_the_port_states_what_this_release_claims_for_the_firmware():
     assert "Out of scope for v2.0.0" in contracts
 
 
-def test_the_rgds_edition_declares_itself_experimental():
-    """The second-screen companion is early development on one device. A player
-    picking it should be told by the port, not by a bug."""
-    import json
-
-    rgds = json.loads((ROOT / "bottomscreen/release/edition.json").read_text(encoding="utf-8"))
-    standard = json.loads(
-        (PAYLOAD / "edition.json").read_text(encoding="utf-8")
-    )
-    assert rgds["stability"] == "experimental"
-    assert standard.get("stability", "stable") == "stable"
-
-    common = (PAYLOAD / "lib/common.sh").read_text(encoding="utf-8")
-    assert "MCPE_EDITION_STABILITY" in common
-    # Absent means stable, so an older manifest keeps its meaning.
-    assert 'MCPE_EDITION_STABILITY:-stable' in common
-
-    launcher = LAUNCHER.read_text(encoding="utf-8")
-    assert "This edition is EXPERIMENTAL" in launcher
-
-    for document in ("README.md", "README.txt",
-                     "portmaster/minecraftbedrock/README.md"):
-        text = (ROOT / document).read_text(encoding="utf-8").lower()
-        assert "experimental" in text and "rgds" in text, document
-
-
 def test_an_empty_update_channel_tells_the_player_what_to_do():
     """A fresh install defaults to the stable channel. An index carrying only
     testing entries then failed with a count, which is not something a player
@@ -617,7 +583,6 @@ if __name__ == "__main__":
     test_the_boot_report_reaches_the_log_on_every_exit()
     test_a_missing_love_runtime_is_not_reported_as_a_missing_game()
     test_the_port_states_what_this_release_claims_for_the_firmware()
-    test_the_rgds_edition_declares_itself_experimental()
     test_an_empty_update_channel_tells_the_player_what_to_do()
     test_rg35xxh_mapping_and_guid_name_genmap_skip()
     print("portability contract tests passed")

@@ -9,18 +9,10 @@ and how each one is enforced by a check rather than by good intentions.
 > 3. **Do not store or transmit user credentials through any third-party
 >    server.**
 
-The rules govern two components, each carrying its own `PROVENANCE.json` and
-each checked by the same script:
-
-| Component | Tree |
-|---|---|
-| On-device Google Play downloader | `portmaster/minecraftbedrock/minecraftbedrock/downloader/` plus its build tooling in `tools/ondevice-downloader/` |
-| mcbedrock-get Windows/Linux helper | `tools/mcbedrock-get/` |
-
-Everything up to "The mcbedrock-get helper" describes the on-device downloader;
-that section covers where the helper differs.
-
-Run the enforcement pass at any time:
+The rules govern the on-device Google Play downloader
+(`portmaster/minecraftbedrock/minecraftbedrock/downloader/` plus its build
+tooling in `tools/ondevice-downloader/`), which carries `PROVENANCE.json` and
+is checked by:
 
 ```bash
 python3 scripts/check_downloader_policy.py
@@ -180,56 +172,6 @@ default path. Nothing here is legal advice. The wider distribution rules for
 this repository — no game files, no mirroring, no APK sharing — are in
 [LEGAL.md](LEGAL.md), and third-party components are listed in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-## The mcbedrock-get helper
-
-`tools/mcbedrock-get/` is the helper users run on Windows or Linux to fetch the
-same APKs to a desktop. It carries its own `PROVENANCE.json` and is checked by
-the same script, which reports both components:
-
-```
-downloader policy checks passed: on-device Google Play downloader; mcbedrock-get Windows/Linux helper
-```
-
-The three rules land differently here, because the helper ships **no committed
-binary** — the published `mcbedrock-get.exe` and AppImage are build output.
-
-**Rule 1.** The helper is GPL-3.0 with its source in the release archive, and
-its licence notices are generated from the actual build environment by
-`gen_notices.py` rather than hand-maintained. Two things make that claim
-checkable: every line of `requirements.txt` and `requirements-linux.txt` must be
-an exact `name==version` pin, so the wheels inside a published executable can be
-named after the fact; and `setup-downloader.sh` must build the Play client from
-the **pinned upstream commit** recorded in `PROVENANCE.json`. That commit is the
-same revision the port's own ARM64 `gplaydl` is built from — bump the two
-together, and re-run the script before releasing, because the checker can only
-confirm the pin is *recorded*, not that it still compiles. The pin was last
-verified to build on 2026-08-21, on Ubuntu 24.04.3 LTS under WSL2, with only
-upstream's five `CURLOPT_PUT` deprecation warnings. The checker also fails on a
-`git pull`, a `--branch`, or an unpinned shallow clone, and on any binary
-appearing in the tree without a manifest entry.
-Local build output (`dist/`, `build/`, `build_pyi/`, `.venv/`) is not part of
-the tool and is not scanned.
-
-**Rule 2.** The same vocabulary, token-shape, hardcoded-credential and address
-scans run over this tree. One deliberate difference: files under `tests/` are
-exempt from the address and hardcoded-credential checks, because a fixture
-asserting `user_email = "owner@example.com"` is the test doing its job and
-fixtures are never shipped. A *real* Google token in a fixture is still caught,
-because the token-shape checks apply everywhere.
-
-**Rule 3.** The account holder signs in on Google's own page in an embedded
-browser; `gpsoauth` exchanges the resulting one-shot cookie with Google
-directly. The long-lived token is written to `account.json` in the user's own
-profile directory, created owner-only from the first byte — `0600` inside a
-`0700` directory — and it is handed to `gplaydl` **on stdin**, never on a
-command line where another process could read it. `PROVENANCE.json` lists every
-credential artifact and which module clears it, and the checker fails if a
-module stops clearing one, if the permission or stdin handling is weakened, or
-if either half of sign-out (`backend.sign_out()`, `signin.forget()`) goes away.
-The network allowlist covers the version-list fetch from
-`raw.githubusercontent.com` — public metadata, requested with no account
-context — alongside Google's own endpoints.
 
 **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG
 OR MICROSOFT.**

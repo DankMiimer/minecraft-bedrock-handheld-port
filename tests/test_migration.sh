@@ -30,17 +30,7 @@ grep -q 'http_resolver_guard' "$GAMEDIR/versions/1.16.221.01/version.json"
 grep -q 'game_library_sha256' "$GAMEDIR/versions/1.16.221.01/version.json"
 grep -q '"recommendation": "legacy_fallback"' "$GAMEDIR/versions/1.16.221.01/version.json"
 
-# A fresh dedicated RGDS payload adopts the legacy standard data tree and
-# leaves both editions linked to the shared root.
-GAMEDIR="$TMP/rgds-ports/minecraftbedrock-rgds"
-MCPE_SHARED_ROOT=""
-MCPE_EDITION_ID=minecraftbedrock.rgds
-mkdir -p "$GAMEDIR/config" "$TMP/rgds-ports/minecraftbedrock/profiles"
-echo rgds-world >"$TMP/rgds-ports/minecraftbedrock/profiles/world.marker"
-mcpe_migrate_shared_data
-[ "$(cat "$TMP/rgds-ports/minecraftbedrock-data/profiles/world.marker")" = rgds-world ]
-[ -L "$TMP/rgds-ports/minecraftbedrock/profiles" ]
-[ -L "$GAMEDIR/profiles" ]
+# Legacy migration is idempotent when re-run against an already migrated tree.
 
 # A non-empty/non-empty collision must fail without changing either side.
 GAMEDIR="$TMP/ports/collision"

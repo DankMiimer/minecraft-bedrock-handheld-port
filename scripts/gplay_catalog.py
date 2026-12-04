@@ -27,8 +27,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Iterable
 
-import paths
-
 VERSIONDB_URL = (
     "https://raw.githubusercontent.com/minecraft-linux/mcpelauncher-versiondb"
     "/master/versions.{db}.json.min"
@@ -298,7 +296,8 @@ def cache_dir() -> Path:
     override = os.environ.get("MCBEDROCK_CACHE_DIR", "").strip()
     if override:
         return Path(override)
-    return paths.data_dir() / "versiondb"
+    root = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
+    return root / "minecraftbedrock-versiondb"
 
 
 def _cache_file(abi: str) -> Path:
@@ -328,7 +327,7 @@ def _write_cache(abi: str, text: str) -> None:
 
 def _download(abi: str) -> str:
     url = VERSIONDB_URL.format(db=ABI_DB[abi])
-    request = urllib.request.Request(url, headers={"User-Agent": "mcbedrock-get"})
+    request = urllib.request.Request(url, headers={"User-Agent": "minecraft-bedrock-handheld-port"})
     with urllib.request.urlopen(request, timeout=FETCH_TIMEOUT_SECONDS) as response:
         return response.read().decode("utf-8")
 

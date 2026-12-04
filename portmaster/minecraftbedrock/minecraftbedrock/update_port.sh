@@ -24,7 +24,6 @@ mcpe_load_edition "$GAMEDIR/edition.json" || fail "invalid current edition manif
 TARGET_EDITION="${MCPE_UPDATE_TARGET_EDITION:-$MCPE_EDITION_ID}"
 case "$TARGET_EDITION" in
   minecraftbedrock.standard) TARGET_PAYLOAD=minecraftbedrock; TARGET_ENTRY="Minecraft Bedrock.sh"; MUTABLE_SET=bedrock ;;
-  minecraftbedrock.rgds) TARGET_PAYLOAD=minecraftbedrock-rgds; TARGET_ENTRY="Minecraft Bedrock RGDS.sh"; MUTABLE_SET=bedrock ;;
   horizon.aarch64) TARGET_PAYLOAD=horizon; TARGET_ENTRY="Horizon.sh"; MUTABLE_SET=horizon ;;
   *) fail "unknown target edition: $TARGET_EDITION" ;;
 esac

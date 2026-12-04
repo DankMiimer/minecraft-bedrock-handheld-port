@@ -14,18 +14,11 @@ defeats a protection measure or provides any way to obtain Minecraft without
 owning it. APKs a user downloads are their own copy and must not be
 redistributed.
 
-Both downloaders -- the optional on-device one and the `tools/mcbedrock-get/`
-helper -- follow three binding rules: they stay strictly open source, they
-hardcode no bypass or cracked licence, and they never store or transmit account
-credentials through a third-party server. `DOWNLOADER-POLICY.md` states them in
-full and `scripts/check_downloader_policy.py` enforces them on every push.
-
-The optional `tools/mcbedrock-get/` Windows helper is published as a separate
-bundle. It contains no Minecraft code or assets. It uses the account holder's
-Google sign-in token locally to drive minecraft-linux's gplaydl inside WSL;
-Google Play still enforces ownership. The token is stored only on the user's
-Windows/WSL installation. Sign out removes both caches when Ubuntu is
-available, or clearly asks the user to rerun it after WSL starts.
+The optional built-in on-device downloader follows three binding rules: it
+stays strictly open source, hardcodes no bypass or cracked licence, and never
+stores or transmits account credentials through a third-party server.
+`DOWNLOADER-POLICY.md` states them in full and
+`scripts/check_downloader_policy.py` enforces them on every push.
 
 Do not use this repository, issues, discussions, releases, or linked materials
 to request, offer, mirror, or distribute Minecraft APKs or extracted game

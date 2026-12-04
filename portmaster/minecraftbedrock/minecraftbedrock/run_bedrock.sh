@@ -371,24 +371,8 @@ echo "=== launching: version=$MCVER_OVERRIDE gfx=$GFX cores=$NCORES ==="
 mcpe_stage client-exec
 mcpe_report_set launch "gfx=$GFX sdl_video=${SDL_DRIVER_OVERRIDE:-unset} sdl_audio=${MCPE_SDL_AUDIODRIVER:-openal} alsoft=${ALSOFT_DRIVERS:-default} cores=$NCORES timeout=$TMO"
 mcpe_report_print
-if [ "${MCPE_EDITION_ID:-minecraftbedrock.standard}" = minecraftbedrock.rgds ]; then
-  [ -f "$GAMEDIR/rgds/rgds_session.sh" ] || { echo "RGDS session helper is missing."; exit 1; }
-  # shellcheck disable=SC1090
-  source "$GAMEDIR/rgds/rgds_session.sh"
-  mcpe_rgds_start || exit 1
-fi
-if [ "${MCPE_EDITION_ID:-minecraftbedrock.standard}" = minecraftbedrock.rgds ]; then
-  bash "$GAMEDIR/weston_launch.sh" "$TMO" "$GFX" &
-  RGDS_GAME_PID=$!
-  export RGDS_GAME_PID
-  wait "$RGDS_GAME_PID"
-  GAME_STATUS=$?
-  mcpe_rgds_stop
-  trap - EXIT HUP INT TERM
-else
-  bash "$GAMEDIR/weston_launch.sh" "$TMO" "$GFX"
-  GAME_STATUS=$?
-fi
+bash "$GAMEDIR/weston_launch.sh" "$TMO" "$GFX"
+GAME_STATUS=$?
 
 mcpe_frame_metrics_finish
 

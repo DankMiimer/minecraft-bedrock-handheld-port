@@ -6,15 +6,9 @@
     3. No user credential is stored on or transmitted through a third party.
 
 The rules are only worth anything if a machine re-checks them, so this script
-is the executable form of DOWNLOADER-POLICY.md. It covers two components, each
-carrying its own PROVENANCE.json:
+is the executable form of DOWNLOADER-POLICY.md. It covers:
 
-    * the on-device Google Play downloader shipped inside the port, and
-    * the mcbedrock-get helper users run on Windows or Linux.
-
-The three rule checks are shared; each component adds the checks that only make
-sense for it. A component whose tree is absent from the checkout is skipped, so
-a partial checkout does not fail on what it does not contain.
+    * the on-device Google Play downloader shipped inside the port.
 
 A source line that must legitimately mention otherwise-forbidden vocabulary
 (policy prose, a refusal message) can opt out by carrying a "policy-allow:"
@@ -36,7 +30,6 @@ Posix = pathlib.PurePosixPath
 
 DOWNLOADER = Posix("portmaster/minecraftbedrock/minecraftbedrock/downloader")
 BUILD_TOOLS = Posix("tools/ondevice-downloader")
-HELPER = Posix("tools/mcbedrock-get")
 RUNTIME_CONF = DOWNLOADER / "runtime.conf"
 CREDENTIAL_MANIFEST = DOWNLOADER / "credential-artifacts.txt"
 SUPPORT_BUNDLE = Posix(
@@ -118,15 +111,6 @@ REQUIRED_REDACTIONS = ("user_token", "REDACTED_GOOGLE_TOKEN", "REDACTED_EMAIL", 
 REQUIRED_SHELL_HARDENING = {
     DOWNLOADER / "run.sh": ("umask 077", "credential-artifacts.txt"),
     DOWNLOADER / "gui-session.sh": ("umask 077",),
-}
-
-# The helper hands the account token to gplaydl on both platforms. These are
-# the properties that keep it off a command line and off other users' eyes.
-HELPER_CREDENTIAL_HARDENING = {
-    HELPER / "signin.py": ("0o600", "0o700", "os.open("),
-    HELPER / "wsl_backend.py": ("umask 077", "chmod 600", "stdin=config"),
-    HELPER / "linux_backend.py": ("os.chmod(temporary, 0o600)",),
-    HELPER / "mcbedrock_get.py": ("backend.sign_out()", "signin.forget()"),
 }
 
 
@@ -449,108 +433,6 @@ def check_runtime_pins(root: pathlib.Path, component: Component, provenance: dic
 
 
 # --------------------------------------------------------------------------
-# mcbedrock-get helper only
-# --------------------------------------------------------------------------
-
-def check_pinned_requirements(
-    root: pathlib.Path, component: Component, provenance: dict
-) -> list[str]:
-    """The helper bundles nothing it cannot name an exact version for.
-
-    The published executable embeds these wheels, so a floating requirement
-    would make its corresponding source unknowable after the fact.
-    """
-    errors: list[str] = []
-    declared = provenance.get("pinned_requirements", [])
-    if not declared:
-        errors.append(f"{component.provenance}: names no pinned requirement files")
-    for relative in declared:
-        path = root / pathlib.Path(relative)
-        if not path.is_file():
-            errors.append(f"{relative}: declared requirement file is missing")
-            continue
-        for number, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
-            line = raw.split("#", 1)[0].strip()
-            if not line:
-                continue
-            if not PINNED_REQUIREMENT.match(line):
-                errors.append(f"{relative}:{number}: requirement is not pinned: {line!r}")
-    return errors
-
-
-def check_upstream_pin(root: pathlib.Path, component: Component, provenance: dict) -> list[str]:
-    """The Play client the helper builds comes from a known revision.
-
-    Cloning a default branch would mean nobody -- including the user -- could
-    say afterwards which source produced the binary they ran.
-    """
-    errors: list[str] = []
-    built = provenance.get("built_from_source")
-    if not built:
-        return [f"{component.provenance}: does not record what the helper builds from source"]
-
-    commit = str(built.get("commit", ""))
-    upstream = str(built.get("upstream", ""))
-    if not COMMIT_PATTERN.match(commit):
-        errors.append(f"{component.provenance}: built_from_source has no pinned 40-character commit")
-    if not upstream.startswith("https://"):
-        errors.append(f"{component.provenance}: built_from_source has no https upstream")
-    if not built.get("license"):
-        errors.append(f"{component.provenance}: built_from_source records no licence")
-
-    relative = built.get("build_script", "")
-    path = root / pathlib.Path(relative) if relative else None
-    if not relative or path is None or not path.is_file():
-        errors.append(f"{component.provenance}: build script {relative or '(unset)'} is missing")
-        return errors
-
-    script = path.read_text(encoding="utf-8")
-    if commit and commit not in script:
-        errors.append(f"{relative}: does not pin the commit PROVENANCE.json records")
-    if upstream and upstream not in script:
-        errors.append(f"{relative}: does not clone the upstream PROVENANCE.json records")
-    for floating in ("git pull", "--branch", "git clone --depth 1 https://"):
-        if floating in script:
-            errors.append(f"{relative}: follows a moving reference ({floating})")
-    return errors
-
-
-def check_helper_credentials(
-    root: pathlib.Path, component: Component, provenance: dict
-) -> list[str]:
-    """The account token stays owner-only, off command lines, and clearable."""
-    errors: list[str] = []
-    for path, needles in HELPER_CREDENTIAL_HARDENING.items():
-        target = root / pathlib.Path(path)
-        if not target.is_file():
-            errors.append(f"{path}: missing helper module")
-            continue
-        text = target.read_text(encoding="utf-8")
-        for needle in needles:
-            if needle not in text:
-                errors.append(f"{path}: expected hardening {needle!r} is gone")
-
-    artifacts = provenance.get("credential_artifacts", [])
-    if not artifacts:
-        errors.append(f"{component.provenance}: names no credential artifacts")
-    for entry in artifacts:
-        name = entry.get("name", "")
-        cleared_by = entry.get("cleared_by") or []
-        if not name:
-            errors.append(f"{component.provenance}: a credential artifact has no name")
-            continue
-        if not cleared_by:
-            errors.append(f"{component.provenance}: {name} names nothing that clears it")
-        for module in cleared_by:
-            target = root / pathlib.Path(component.tree / module)
-            if not target.is_file():
-                errors.append(f"{component.tree / module}: named as clearing {name}, but missing")
-            elif name not in target.read_text(encoding="utf-8"):
-                errors.append(f"{component.tree / module}: no longer clears {name}")
-    return errors
-
-
-# --------------------------------------------------------------------------
 # wiring
 # --------------------------------------------------------------------------
 
@@ -565,15 +447,6 @@ COMPONENTS = (
         # scan is waived.
         prose=frozenset({DOWNLOADER / "PROVENANCE.json"}),
         extra_checks=(check_device_profiles, check_credential_containment, check_runtime_pins),
-    ),
-    Component(
-        name="mcbedrock-get Windows/Linux helper",
-        tree=HELPER,
-        prose=frozenset({HELPER / "PROVENANCE.json"}),
-        fixture_dirs=frozenset({"tests"}),
-        # Local build output, never part of the published source.
-        skip_dirs=frozenset({"dist", "build", "build_pyi"}),
-        extra_checks=(check_pinned_requirements, check_upstream_pin, check_helper_credentials),
     ),
 )
 

@@ -149,10 +149,7 @@ recover_port_update() {
   }
 }
 recover_port_update "$GAMEDIR" || exit 1
-# A first RGDS installation started from the standard menu can be interrupted
-# before it has its own entrypoint to run recovery.
 if [ "$PAYLOAD_NAME" = minecraftbedrock ]; then
-  recover_port_update "${GAMEDIR%/*}/minecraftbedrock-rgds" || exit 1
   recover_port_update "${GAMEDIR%/*}/horizon" || exit 1
 fi
 export GAMEDIR
@@ -1189,11 +1186,6 @@ run_launcher_menu() {
           rm -f "$GAMEDIR/backups/$arg"
           MCPE_MENU_STATUS="Backup deleted"
         fi
-        ;;
-      install_rgds)
-        echo "Menu: RGDS edition install chosen."
-        MCPE_UPDATE_TARGET_EDITION=minecraftbedrock.rgds menu_run_port_updater
-        exit $?
         ;;
       update_horizon)
         echo "Menu: Horizon edition install/update chosen."

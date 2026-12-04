@@ -329,19 +329,17 @@ class DownloaderTests(unittest.TestCase):
         }:
             self.assertIn(request, requests)
 
-        # The catalog is still built from the upstream versiondb databases, but
-        # the fetching and the classification now live in one place shared with
-        # the Windows helper, so the two downloaders cannot describe the same
-        # build differently.
+        # The catalog is built from the upstream versiondb databases using
+        # scripts/gplay_catalog.py so fetching and classification stay centralized.
         updater = (
             ROOT / "scripts/update_gplay_version_catalog.py"
         ).read_text(encoding="utf-8")
-        self.assertIn("tools", updater)
-        self.assertIn("import catalog", updater)
-        helper = (ROOT / "tools/mcbedrock-get/catalog.py").read_text(encoding="utf-8")
-        self.assertIn("versions.{db}.json.min", helper)
-        self.assertIn("arm64-v8a", helper)
-        self.assertIn("armeabi-v7a", helper)
+        self.assertIn("scripts", updater)
+        self.assertIn("import gplay_catalog as catalog", updater)
+        catalog_src = (ROOT / "scripts/gplay_catalog.py").read_text(encoding="utf-8")
+        self.assertIn("versions.{db}.json.min", catalog_src)
+        self.assertIn("arm64-v8a", catalog_src)
+        self.assertIn("armeabi-v7a", catalog_src)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build deterministic standard/RGDS products from the canonical source tree."""
+"""Build deterministic standard and Horizon release archives from the canonical source tree."""
 from __future__ import annotations
 
 import argparse
@@ -17,8 +17,6 @@ PACKAGE = ROOT / "portmaster" / "minecraftbedrock"
 PAYLOAD_SOURCE = PACKAGE / "minecraftbedrock"
 HORIZON_PACKAGE = ROOT / "portmaster" / "horizon"
 HORIZON_PAYLOAD = HORIZON_PACKAGE / "horizon"
-RGDS_RELEASE = ROOT / "bottomscreen" / "release"
-BOTTOMSCREEN = ROOT / "bottomscreen"
 SOURCE_RELEASE = ROOT / "source_release"
 FIXED_TIME = (2026, 1, 1, 0, 0, 0)
 STANDARD_LIMIT = 13 * 1024 * 1024
@@ -150,89 +148,6 @@ def stage_standard(root: pathlib.Path, version: str, channel: str,
     return payload
 
 
-def rgds_metadata(root: pathlib.Path) -> None:
-    port = json.loads((PACKAGE / "port.json").read_text(encoding="utf-8"))
-    port["name"] = "minecraftbedrock-rgds.zip"
-    port["items"] = ["Minecraft Bedrock RGDS.sh", "minecraftbedrock-rgds"]
-    port["attr"]["title"] = "Minecraft Bedrock RGDS"
-    port["attr"]["arch"] = ["aarch64"]
-    port["attr"]["desc"] = (
-        "EXPERIMENTAL RGDS dual-screen edition, in early development: live "
-        "minimap/status, SELECT screen swapping, dual-touch routing and OSK "
-        "supervision. ROCKNIX/Sway on an RG DS is the only tested host, and the "
-        "second-screen companion has one reference device behind it. Use the "
-        "standard edition unless you want to help test this one. "
-        "Requires a legally obtained arm64 Bedrock APK; no game files are included."
-    )
-    write_text_lf(root / "port.json", json.dumps(port, indent=2) + "\n")
-    readme = (PACKAGE / "README.md").read_text(encoding="utf-8")
-    readme = readme.replace("# Minecraft Bedrock", "# Minecraft Bedrock RGDS", 1)
-    readme = readme.replace(
-        "This archive installs an unofficial PortMaster launcher",
-        "This is the separate RGDS dual-screen edition, and it is "
-        "**experimental**. The second-screen companion is in early development "
-        "on a single reference device (an RG DS on ROCKNIX/Sway), which is also "
-        "the only tested host. The game itself runs the same way it does in the "
-        "standard edition; what is new here is everything on the lower "
-        "screen.\n\nThis archive installs an unofficial PortMaster launcher",
-        1,
-    )
-    write_text_lf(root / "README.md", readme)
-    shutil.copy2(PACKAGE / "COMPATIBILITY.md", root / "COMPATIBILITY.md")
-    shutil.copy2(PACKAGE / "gameinfo.xml", root / "gameinfo.xml")
-    shutil.copy2(PACKAGE / "screenshot.png", root / "screenshot.png")
-
-
-def stage_rgds(root: pathlib.Path, version: str, channel: str, client: pathlib.Path,
-               bottomd: pathlib.Path, bedrockmap: pathlib.Path,
-               context_bridge: pathlib.Path) -> pathlib.Path:
-    for artifact in (client, bottomd, bedrockmap, context_bridge):
-        require_aarch64(artifact)
-    require_binary_marker(client, b"crusty_gamewindow_context_v1", "RGDS client")
-    require_binary_marker(client, b"mcpe_companion", "RGDS client")
-    require_binary_marker(bottomd, b"mcpe_companion", "RGDS companion")
-    require_binary_marker(bottomd, b"mcpe-rgds-touchinject", "RGDS companion")
-    if client.stat().st_size > 1024 and b"mcpe_telemetry" not in client.read_bytes().lower():
-        raise SystemExit("RGDS client does not expose the telemetry target")
-    if client.stat().st_size > 20 * 1024 * 1024:
-        raise SystemExit("RGDS client is not release-stripped (over 20 MiB)")
-    payload = root / "ports" / "minecraftbedrock-rgds"
-    copytree_filtered(PAYLOAD_SOURCE, payload)
-    # The on-device Google Play downloader is currently an RG34XXSP/Knulli
-    # prototype. Do not ship its ARM64 helpers in the unrelated RGDS build.
-    shutil.rmtree(payload / "downloader", ignore_errors=True)
-    shutil.rmtree(payload / "bin32", ignore_errors=True)
-    shutil.rmtree(payload / "lib32", ignore_errors=True)
-    (payload / "run_bedrock32.sh").unlink(missing_ok=True)
-    copy_client(client, payload / "bin" / "mcpelauncher-client", "aarch64", "rgds")
-    shutil.copy2(context_bridge, payload / "bin" / "crusty-context-v1.so")
-    edition = json.loads((RGDS_RELEASE / "edition.json").read_text(encoding="utf-8"))
-    stamp_payload(payload, version, channel, edition)
-    shutil.copy2(PACKAGE / "Minecraft Bedrock.sh", payload / "launcher_entry.sh")
-    rgds = payload / "rgds"
-    rgds.mkdir()
-    for name in ("rgds_session.sh", "discover_rgds.py", "input_state.py",
-                 "prepare_resources.py"):
-        shutil.copy2(RGDS_RELEASE / name, rgds / name)
-    for name in ("terrain_loop.sh",):
-        shutil.copy2(BOTTOMSCREEN / "bottomd" / name, rgds / name)
-    for name in ("osk_show.sh", "osk_hide.sh", "osk_supervisor.py", "thor-keyboard.sh"):
-        shutil.copy2(BOTTOMSCREEN / "device" / name, rgds / name)
-    shutil.copy2(bottomd, rgds / "bottomd")
-    shutil.copy2(bedrockmap, rgds / "bedrockmap")
-    shutil.copy2(BOTTOMSCREEN / "bedrockmap" / "block_colors.tsv", rgds / "block_colors.tsv")
-    shutil.copy2(BOTTOMSCREEN / "device" / "rgds.gamecontrollerdb.txt", payload / "controls" / "rgds.gamecontrollerdb.txt")
-    for path in rgds.rglob("*"):
-        lower = path.name.lower()
-        if any(word in lower for word in ("devhud", "test_", "westonfix", "touchinject")):
-            raise SystemExit(f"experimental RGDS artifact entered release: {path}")
-    for prefix in (root / "ports", root / "roms" / "ports"):
-        prefix.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(RGDS_RELEASE / "Minecraft Bedrock RGDS.sh", prefix / "Minecraft Bedrock RGDS.sh")
-    rgds_metadata(root)
-    return payload
-
-
 def stage_horizon(root: pathlib.Path, version: str, channel: str,
                   horizon_client: pathlib.Path, horizon_ctl: pathlib.Path,
                   horizon_prepare: pathlib.Path, fbdev_probe: pathlib.Path,
@@ -349,27 +264,17 @@ def source_zip(output: pathlib.Path) -> None:
     ]
     wanted = [
         SOURCE_RELEASE,
-        BOTTOMSCREEN / "bottomd",
-        BOTTOMSCREEN / "bedrockmap",
-        BOTTOMSCREEN / "telemetry",
-        RGDS_RELEASE,
         ROOT / "build" / "clients",
         ROOT / "build" / "companions",
         ROOT / "scripts",
         ROOT / "tests",
         ROOT / ".github" / "workflows",
-        # GPL-3 corresponding source for the published mcbedrock-get.exe.
-        ROOT / "tools" / "mcbedrock-get",
         # Reproducible ARM64 build helper for the optional on-device downloader.
         ROOT / "tools" / "ondevice-downloader",
         PACKAGE,
         HORIZON_PACKAGE,
     ]
     compiled_payload_dirs = {"bin", "bin32", "lib32", "libs.aarch64"}
-    # Local build output of the Windows tool: never part of its source. The
-    # .spec file is regenerated by build.bat, so excluding it keeps a local
-    # source archive byte-identical to one built from a clean checkout.
-    build_output_dirs = {".venv", "dist", "build"}
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         source_readme = SOURCE_RELEASE / "README.md"
         info = zipfile.ZipInfo("README.md", FIXED_TIME)
@@ -391,14 +296,7 @@ def source_zip(output: pathlib.Path) -> None:
                     continue
                 if source == PACKAGE and any(part in compiled_payload_dirs for part in path.relative_to(source).parts):
                     continue
-                if source.name == "mcbedrock-get" and (
-                    path.suffix == ".spec"
-                    or any(part in build_output_dirs for part in path.relative_to(source).parts)
-                ):
-                    continue
                 if path.suffix in {".o", ".pyc"} or path.name in {
-                    "bottomd", "telemetry_dump", "test_feed", "test_mirror",
-                    "test_downscale", "test_daynight", "test_worldinfo",
                     "fbdev-probe", "horizon-audit.so",
                 }:
                     continue
@@ -428,7 +326,7 @@ def inspect_archive(path: pathlib.Path, edition: str) -> None:
             for name in names:
                 if any(marker in name.lower() for marker in markers):
                     raise SystemExit(f"dual-screen artifact in standard archive: {name}")
-        elif edition in ("rgds", "horizon"):
+        elif edition == "horizon":
             armhf_markers = ("/bin32/", "/lib32/", "run_bedrock32", "arm-linux-gnueabihf")
             for name in names:
                 normalized = "/" + name.lower()
@@ -445,11 +343,8 @@ def main() -> int:
     )
     parser.add_argument("--channel", choices=("stable", "testing"), default="stable")
     parser.add_argument("--out-dir", type=pathlib.Path, default=ROOT / "dist" / "release")
-    parser.add_argument("--rgds-client", type=pathlib.Path, required=True)
     parser.add_argument("--standard-arm64-client", type=pathlib.Path, required=True)
     parser.add_argument("--standard-armhf-client", type=pathlib.Path, required=True)
-    parser.add_argument("--bottomd", type=pathlib.Path, required=True)
-    parser.add_argument("--bedrockmap", type=pathlib.Path, required=True)
     parser.add_argument("--context-bridge", type=pathlib.Path, required=True)
     parser.add_argument("--horizon-client", type=pathlib.Path, default=None)
     parser.add_argument("--horizon-ctl", type=pathlib.Path, default=None)
@@ -485,25 +380,17 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="mcpe-release-") as tmp:
         temp = pathlib.Path(tmp)
         standard_root = temp / "standard"
-        rgds_root = temp / "rgds"
         stage_standard(standard_root, args.version, args.channel,
                        args.standard_arm64_client, args.standard_armhf_client,
                        args.context_bridge)
-        stage_rgds(rgds_root, args.version, args.channel, args.rgds_client, args.bottomd,
-                   args.bedrockmap, args.context_bridge)
         standard_sbom = write_sbom(standard_root, "minecraftbedrock-standard", args.version)
-        rgds_sbom = write_sbom(rgds_root, "minecraftbedrock-rgds", args.version)
         standard_zip = args.out_dir / f"minecraftbedrock-standard-v{args.version}.zip"
-        rgds_zip = args.out_dir / f"minecraftbedrock-rgds-v{args.version}.zip"
         make_zip(standard_root, standard_zip)
-        make_zip(rgds_root, rgds_zip)
         inspect_archive(standard_zip, "standard")
-        inspect_archive(rgds_zip, "rgds")
         if standard_zip.stat().st_size > STANDARD_LIMIT:
             raise SystemExit(f"standard archive exceeds lightweight gate: {standard_zip.stat().st_size} > {STANDARD_LIMIT}")
         products = [
             ("minecraftbedrock.standard", standard_zip),
-            ("minecraftbedrock.rgds", rgds_zip),
         ]
         horizon_inputs = (
             args.horizon_client, args.horizon_ctl, args.horizon_prepare,
@@ -511,7 +398,6 @@ def main() -> int:
         )
         sbom_pairs = [
             ("standard", standard_sbom, args.out_dir / f"minecraftbedrock-standard-v{args.version}.spdx.json"),
-            ("rgds", rgds_sbom, args.out_dir / f"minecraftbedrock-rgds-v{args.version}.spdx.json"),
         ]
         if any(horizon_inputs):
             if not all(horizon_inputs):
@@ -588,25 +474,12 @@ def main() -> int:
             "Measured on physical reference devices: Knulli and muOS on an "
             "Anbernic RG34XX-SP, ROCKNIX on an Anbernic RG DS. TESTING.md "
             "records which acceptance rows each one passed and when.\n\n"
-            "Shipped without that evidence, and saying so: the **RGDS "
-            "second-screen companion is experimental** and in early development "
-            "behind a single device; the **32-bit armhf path** for R36S/RK3326 "
-            "is built and fixture-tested but has never run on a 32-bit device; "
-            "and the **ArkOS family** (ArkOS, dArkOS, DarkOS RE) is **not "
-            "supported** — its code paths ship unverified and the port reports "
-            "itself as such there."
+            "Shipped without that evidence, and saying so: the **32-bit armhf "
+            "path** for R36S/RK3326 is built and fixture-tested but has never "
+            "run on a 32-bit device; and the **ArkOS family** (ArkOS, dArkOS, "
+            "DarkOS RE) is **not supported** — its code paths ship unverified "
+            "and the port reports itself as such there."
         )
-    )
-    helper_note = (
-        "\n- The Windows helper sets itself up from one button, installing the "
-        "Windows Subsystem for Linux and Ubuntu itself and asking first; it needs "
-        "no administrator terminal, no Linux account and no typed commands. It now "
-        "offers every Bedrock version Google Play still serves, marking each as "
-        "Bedrock or Pocket Edition, naming its update, and flagging the "
-        "RenderDragon builds that stutter on this hardware. Verify its SHA-256 "
-        "before allowing an antivirus exception."
-        if any(path.name.startswith("mcbedrock-get-windows-") for _, path in extras)
-        else ""
     )
     write_text_lf(
         args.out_dir / "RELEASE_NOTES.md",
@@ -617,17 +490,17 @@ def main() -> int:
            else "")
         + f"\n\n{status}\n\n"
         "## Highlights\n\n"
-        "- Separate standard and RGDS products; the standard archive contains no "
-        "dual-screen runtime, while RGDS is arm64-only for ROCKNIX/Sway and its "
-        "second-screen companion is experimental.\n"
+        "- Single unified Standard edition covering arm64 and armhf PortMaster "
+        "handhelds (including the Anbernic RG DS primary screen), plus the "
+        "optional `horizon-aarch64` add-on for Java Edition 26.3 in Rust.\n"
+        "- Built-in **Get APK from Google Play** inside the launcher menu "
+        "(64-bit Knulli/Batocera/muOS) alongside manual APK/split installation "
+        "into `ports/minecraftbedrock-data/apk/`.\n"
         "- Bedrock 1.16.221.01 remains recommended for performance and handheld UI "
         "scaling. The fingerprinted original 1.21.51.01 is the newest tested "
         "alternative; 1.26+ is unsupported.\n"
         "- APK installation, migrations, updates, backups, support collection, and "
-        "controller diagnostics keep user data in the shared data directory."
-        f"{helper_note}\n"
-        "- RGDS maps local worlds. LAN client sessions retain live telemetry and "
-        "show remote terrain as unavailable instead of reusing cached local tiles.\n\n"
+        "controller diagnostics keep user data in the shared data directory.\n\n"
         "## Legal\n\n"
         "No game files are included. Users must supply an official Minecraft "
         "Bedrock Android APK or complete split set from an account that owns it "

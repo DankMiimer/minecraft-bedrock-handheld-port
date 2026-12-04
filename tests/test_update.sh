@@ -54,7 +54,7 @@ MCPE_RELEASE_INDEX_URL="file://$INDEX" MCPE_GAMEDIR="$CURRENT" MCPE_ENTRY_DIR="$
 
 # A wrong-edition archive must be rejected before any swap.
 WRONG="$TMP/wrong.zip"
-make_asset 3.0.0 minecraftbedrock.rgds "$WRONG"
+make_asset 3.0.0 horizon.aarch64 "$WRONG"
 WSIZE="$(wc -c <"$WRONG" | tr -d ' ')"; WHASH="$(sha256sum "$WRONG" | awk '{print $1}')"
 printf '{"schema":2,"releases":[{"edition":"minecraftbedrock.standard","channel":"testing","version":"3.0.0","asset":"wrong.zip","url":"file://%s","sha256":"%s","size":%s,"minimum_updater":2}]}\n' \
   "$WRONG" "$WHASH" "$WSIZE" >"$INDEX"
@@ -99,7 +99,7 @@ def fault_rename(src, dst):
 
 
 def fault_replace(src, dst, *args, **kwargs):
-    is_entry = Path(dst).name in ("Minecraft Bedrock.sh", "Minecraft Bedrock RGDS.sh", "Horizon.sh")
+    is_entry = Path(dst).name in ("Minecraft Bedrock.sh", "Horizon.sh")
     if fault == "entry-write" and is_entry:
         raise OSError("simulated entrypoint rename failure")
     result = replace(src, dst, *args, **kwargs)
@@ -184,27 +184,6 @@ done
 ) 8>"$PORTS/.minecraftbedrock.update-lock"
 check_state 2.1.0
 
-# An interrupted first RGDS install has no previous payload or entrypoint.
-# Recover it from its installed entrypoint, then retry from Standard.
-RGDS_ZIP="$TMP/rgds.zip"
-RGDS_PAYLOAD="$PORTS/minecraftbedrock-rgds"
-RGDS_ENTRY="$ENTRY/Minecraft Bedrock RGDS.sh"
-RGDS_PENDING="$PORTS/.minecraftbedrock-rgds.update-pending"
-make_asset 2.2.0 minecraftbedrock.rgds "$RGDS_ZIP" minecraftbedrock-rgds 'Minecraft Bedrock RGDS.sh'
-RGDS_SIZE="$(wc -c <"$RGDS_ZIP" | tr -d ' ')"; RGDS_HASH="$(sha256sum "$RGDS_ZIP" | awk '{print $1}')"
-printf '{"schema":2,"releases":[{"edition":"minecraftbedrock.rgds","channel":"testing","version":"2.2.0","asset":"rgds.zip","url":"file://%s","sha256":"%s","size":%s,"minimum_updater":2}]}\n' \
-  "$RGDS_ZIP" "$RGDS_HASH" "$RGDS_SIZE" >"$INDEX"
-MCPE_UPDATE_TARGET_EDITION=minecraftbedrock.rgds MCPE_UPDATE_CHANNEL=testing attempt_update after-entry &&
-  { echo "interrupted first RGDS install unexpectedly succeeded" >&2; exit 1; }
-[ -f "$RGDS_ENTRY" ] && [ -d "$RGDS_PENDING" ]
-cp "$ROOT/bottomscreen/release/Minecraft Bedrock RGDS.sh" "$RGDS_ENTRY"
-bash "$RGDS_ENTRY" >"$TMP/rgds-relaunch.log" 2>&1 || true
-grep -Fq 'Restored minecraftbedrock-rgds after an interrupted update.' "$TMP/rgds-relaunch.log"
-[ ! -e "$RGDS_ENTRY" ] && [ ! -e "$RGDS_PAYLOAD" ] && [ ! -e "$RGDS_PENDING" ]
-MCPE_UPDATE_TARGET_EDITION=minecraftbedrock.rgds MCPE_UPDATE_CHANNEL=testing attempt_update ''
-[ "$(cat "$RGDS_PAYLOAD/PORT_VERSION")" = 2.2.0 ]
-[ -x "$RGDS_ENTRY" ] && [ ! -e "$RGDS_PENDING" ]
-check_state 2.1.0
 # Horizon edition install, upgrade preserving resources/saves, and interrupted recovery
 HZ_ZIP1="$TMP/horizon-1.zip"
 HZ_ZIP2="$TMP/horizon-2.zip"

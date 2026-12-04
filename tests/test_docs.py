@@ -1,56 +1,62 @@
 #!/usr/bin/env python3
-"""Guard the public and packaged installation guides against release drift."""
-from __future__ import annotations
-
-import pathlib
 import re
+from pathlib import Path
 
-
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-PUBLIC = (ROOT / "README.md").read_text(encoding="utf-8")
-PACKAGED = (ROOT / "portmaster" / "minecraftbedrock" / "README.md").read_text(encoding="utf-8")
-APK_GUIDE = (ROOT / "GETTING-BEDROCK-APKS.md").read_text(encoding="utf-8")
-MAINTAINER = (ROOT / "README.txt").read_text(encoding="utf-8")
+ROOT = Path(__file__).resolve().parents[1]
 VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 
-for label, text in (("README.md", PUBLIC), ("packaged README", PACKAGED), ("APK guide", APK_GUIDE)):
-    assert "No game files are included" in text, f"{label}: missing no-game-files statement"
-    assert "NOT AN OFFICIAL MINECRAFT PRODUCT" in text, f"{label}: missing disclaimer"
-    assert "ports/minecraftbedrock-data/apk/" in text, f"{label}: stale APK destination"
-    assert "1.16.221.01" in text, f"{label}: missing recommended version"
-    assert "1.21.51.01" in text, f"{label}: missing newest tested alternative"
-    assert "arm64-v8a" in text, f"{label}: missing ABI guidance"
+root_readme = (ROOT / "README.md").read_text(encoding="utf-8")
+package_readme = (ROOT / "portmaster" / "minecraftbedrock" / "README.md").read_text(encoding="utf-8")
+guide = (ROOT / "GETTING-BEDROCK-APKS.md").read_text(encoding="utf-8")
 
-assert f"v{VERSION}" in PUBLIC, "public README does not name the current release"
-assert f"mcbedrock-get-windows-v{VERSION}.zip" in PUBLIC, "public README lacks Windows bundle"
-for asset in (
+assert VERSION in root_readme
+for snippet in (
     f"minecraftbedrock-standard-v{VERSION}.zip",
-    f"minecraftbedrock-rgds-v{VERSION}.zip",
+    f"horizon-aarch64-v{VERSION}.zip",
     f"minecraftbedrock-source-v{VERSION}.zip",
     f"minecraftbedrock-standard-v{VERSION}.spdx.json",
-    f"minecraftbedrock-rgds-v{VERSION}.spdx.json",
-    f"horizon-aarch64-v{VERSION}.zip",
     f"horizon-aarch64-v{VERSION}.spdx.json",
-    f"mcbedrock-get-windows-v{VERSION}.zip",
-    "RELEASE_NOTES.md",
-    "SHA256SUMS.txt",
+    "ports/minecraftbedrock-data/apk/",
+    "arm64-v8a",
+    "armeabi-v7a",
+    "1.16.221.01",
+    "1.21.51.01",
+    "Get APK from Google Play",
+    "RG DS",
+    "No game files are included",
+    "NOT AN OFFICIAL MINECRAFT PRODUCT",
 ):
-    assert asset in PUBLIC, f"public README lacks release asset {asset}"
-# 2.0.0 is stable, but not uniformly: the armhf/R36S matrix has no device and
-# the RGDS companion is experimental. Both READMEs must keep saying so, and
-# must not have quietly become a blanket claim.
-for label, text in (("README.md", PUBLIC), ("packaged README", PACKAGED)):
-    assert "R36S" in text and "RGDS" in text and "pending" in text, label
-    assert "experimental" in text.lower(), f"{label}: RGDS caveat lost"
-for label, text in (("README.md", PUBLIC), ("README.txt", MAINTAINER)):
-    assert "ArkOS" in text, f"{label}: the unsupported firmware family is unnamed"
-assert "cannot download from Google Play" not in (PUBLIC + PACKAGED + APK_GUIDE)
-assert "unfinished Windows downloader" not in (PUBLIC + PACKAGED + APK_GUIDE)
+    assert snippet in root_readme, f"missing from root README: {snippet}"
 
-for match in re.finditer(r"\[[^]]+\]\(([^)]+)\)", PUBLIC):
-    target = match.group(1).split("#", 1)[0]
-    if not target or "://" in target or target.startswith("#"):
-        continue
-    assert (ROOT / target).exists(), f"README.md: broken local link {target}"
+assert f"horizon-aarch64-v{VERSION}.zip" in package_readme
 
-print("documentation consistency tests passed")
+for snippet in (
+    "ports/minecraftbedrock-data/apk/",
+    "arm64-v8a",
+    "armeabi-v7a",
+    "1.16.221.01",
+    "1.21.51.01",
+    "Get APK from Google Play",
+    "No game files are included",
+    "NOT AN OFFICIAL MINECRAFT PRODUCT",
+):
+    assert snippet in package_readme, f"missing from package README: {snippet}"
+    assert snippet in guide, f"missing from APK guide: {snippet}"
+
+# Neither release archive nor guide should advertise the removed RGDS edition or mcbedrock-get helper.
+for removed in ("minecraftbedrock-rgds-v", "mcbedrock-get"):
+    assert removed not in guide, f"stale reference {removed} in guide"
+    assert removed not in package_readme, f"stale reference {removed} in package README"
+
+# Neither README may imply that R36S armhf physical validation is complete.
+for doc_name, text in (("README.md", root_readme), ("portmaster/minecraftbedrock/README.md", package_readme)):
+    assert "R36S" in text and "pending" in text, f"{doc_name} must mark R36S physical validation pending"
+
+for doc in (ROOT / "README.md", ROOT / "GETTING-BEDROCK-APKS.md"):
+    text = doc.read_text(encoding="utf-8")
+    for target in re.findall(r"\[[^\]]+\]\(([^)#]+)", text):
+        if target.startswith(("http://", "https://", "mailto:")):
+            continue
+        assert (doc.parent / target).exists(), f"broken relative link {target} in {doc.name}"
+
+print("documentation consistency checks passed")

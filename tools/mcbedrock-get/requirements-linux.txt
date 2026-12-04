@@ -1,3 +1,0 @@
-gpsoauth==2.0.0
-pywebview==6.2.1
-certifi==2025.1.31

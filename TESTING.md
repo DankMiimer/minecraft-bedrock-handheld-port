@@ -1,9 +1,24 @@
 # Compatibility testing
 
 Compatibility claims follow the generated registry in
-`portmaster/minecraftbedrock/COMPATIBILITY.md`: **Validated**, **Best effort**,
-or **Unsupported**. A successful smoke test does not become Validated until the
-complete physical acceptance matrix has passed.
+compatibility registry in `portmaster/minecraftbedrock/COMPATIBILITY.md`:
+**Validated**, **Best effort**, or **Unsupported**. A successful smoke test
+does not become Validated until the complete physical acceptance matrix has passed.
+
+## Release v2.2.0
+
+- Discontinued and removed the experimental RGDS dual-screen companion edition
+  (`minecraftbedrock-rgds` / `bottomscreen/`) and the standalone desktop
+  `mcbedrock-get` helper (`tools/mcbedrock-get/`).
+- Retained full Standard edition (`minecraftbedrock-standard`) and Horizon
+  (`horizon-aarch64`) support for Anbernic RG DS hardware on its primary screen
+  under ROCKNIX/Sway alongside Knulli and muOS H700 systems, with APK
+  acquisition via the launcher's built-in Google Play downloader (`Get APK
+  from Google Play` on supported H700 systems) or manual APK placement into
+  `ports/minecraftbedrock-data/apk/`.
+- Host gates (`shellcheck -S error`, `scripts/generate_compat_docs.py --check`,
+  `scripts/check_downloader_policy.py`, `tests/run_all.sh`) and deterministic
+  twice-compared release assembly + `scripts/check_release_safety.py` audit.
 
 ## Unpublished compatibility candidate, 2026-10-30
 
