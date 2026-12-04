@@ -1,0 +1,71 @@
+diff --git a/src/fake_egl.cpp b/src/fake_egl.cpp
+index 6a769f5..2755f4b 100644
+--- a/src/fake_egl.cpp
++++ b/src/fake_egl.cpp
+@@ -33,65 +33,7 @@ static thread_local EGLSurface currentDrawSurface;
+ static void *(*hostProcAddrFn)(const char *);
+ static std::unordered_map<std::string, void *> hostProcOverrides;
+ 
+-struct FrameMetricsState {
+-    using Clock = std::chrono::steady_clock;
+-
+-    bool initialized = false;
+-    FILE *file = nullptr;
+-    Clock::time_point firstFrame;
+-    Clock::time_point previousFrame;
+-    unsigned long long frame = 0;
+-
+-    void record(Clock::time_point frameStart, Clock::time_point swapEnd) {
+-        if(!initialized) {
+-            initialized = true;
+-            const char *path = std::getenv("MCPE_FRAME_METRICS");
+-            if(path && *path) {
+-                file = std::fopen(path, "w");
+-                if(file) {
+-                    std::setvbuf(file, nullptr, _IOFBF, 64 * 1024);
+-                    std::fputs("frame,epoch_us,elapsed_us,frame_us,swap_us,user_us,system_us,minflt,majflt,nvcsw,nivcsw,maxrss_kb\n", file);
+-                    Log::info("FrameMetrics", "Recording frame times to %s", path);
+-                } else {
+-                    Log::error("FrameMetrics", "Unable to open %s", path);
+-                }
+-            }
+-            firstFrame = frameStart;
+-            previousFrame = frameStart;
+-        }
+-
+-        if(!file)
+-            return;
+-
+-        auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(
+-            frameStart - firstFrame).count();
+-        auto frameTime = std::chrono::duration_cast<std::chrono::microseconds>(
+-            frameStart - previousFrame).count();
+-        auto swapTime = std::chrono::duration_cast<std::chrono::microseconds>(
+-            swapEnd - frameStart).count();
+-        auto epoch = std::chrono::duration_cast<std::chrono::microseconds>(
+-            std::chrono::system_clock::now().time_since_epoch()).count();
+-        rusage usage{};
+-        getrusage(RUSAGE_SELF, &usage);
+-        auto userTime = static_cast<long long>(usage.ru_utime.tv_sec) * 1000000LL +
+-                        static_cast<long long>(usage.ru_utime.tv_usec);
+-        auto systemTime = static_cast<long long>(usage.ru_stime.tv_sec) * 1000000LL +
+-                          static_cast<long long>(usage.ru_stime.tv_usec);
+-        std::fprintf(file, "%llu,%lld,%lld,%lld,%lld,%lld,%lld,%ld,%ld,%ld,%ld,%ld\n",
+-                     frame,
+-                     static_cast<long long>(epoch),
+-                     static_cast<long long>(elapsed),
+-                     static_cast<long long>(frame ? frameTime : 0),
+-                     static_cast<long long>(swapTime),
+-                     userTime, systemTime,
+-                     usage.ru_minflt, usage.ru_majflt,
+-                     usage.ru_nvcsw, usage.ru_nivcsw,
+-                     usage.ru_maxrss);
+-        previousFrame = frameStart;
+-        frame++;
+-
+-    }
+-};
++#include "frame_metrics.h"
+ 
+ static FrameMetricsState frameMetrics;
+ 

@@ -1,0 +1,380 @@
+{
+  "namespace": "trade2",
+  "arrow_left_image": {
+    "size": [
+      32,
+      26
+    ]
+  },
+  "arrow_right_image": {
+    "size": [
+      32,
+      26
+    ]
+  },
+  "cross_out_image": {
+    "size": [
+      30,
+      30
+    ]
+  },
+  "lock_image": {
+    "size": [
+      16,
+      16
+    ]
+  },
+  "stack_count_label": {
+    "font_scale_factor": 2
+  },
+  "changed_item_count_label/stack_count_label/red_slash": {
+    "size": [
+      12,
+      4
+    ],
+    "offset": [
+      0,
+      -8
+    ]
+  },
+  "changed_item_count_label/stack_count_label/red_slash_double": {
+    "size": [
+      24,
+      4
+    ],
+    "offset": [
+      0,
+      -8
+    ]
+  },
+  "changed_item_count_label/padding": {
+    "size": [
+      4,
+      0
+    ]
+  },
+  "single_item_grid/item_with_count/item_renderer": {
+    "$item_renderer_size|default": [
+      32,
+      32
+    ]
+  },
+  "single_item_grid/item_with_count/item_renderer/stack_count_label": {
+    "offset": [
+      2,
+      2
+    ]
+  },
+  "single_item_grid/item_with_count/item_renderer/changed_item_count_label": {
+    "offset": [
+      8,
+      2
+    ]
+  },
+  "arrow_holder": {
+    "size": [
+      32,
+      0
+    ]
+  },
+  "toggle_content/padding_2": {
+    "size": [
+      4,
+      0
+    ]
+  },
+  "toggle_content/padding_2_extra": {
+    "size": [
+      20,
+      0
+    ]
+  },
+  "toggle_content/padding_3": {
+    "size": [
+      4,
+      0
+    ]
+  },
+  "toggle_content/padding_3_extra": {
+    "size": [
+      12,
+      0
+    ]
+  },
+  "toggle_content/padding_4": {
+    "size": [
+      4,
+      0
+    ]
+  },
+  "tier_label": {
+    "font_scale_factor": 2
+  },
+  "tier_label_locked": {
+    "font_scale_factor": 2
+  },
+  "tier_stack_panel": {
+    "size": [
+      "100%",
+      "100%c + 2px"
+    ]
+  },
+  "tier_stack_panel/padding": {
+    "size": [
+      0,
+      4
+    ]
+  },
+  "tier_stack_panel/tier_label_holder/tier_label": {
+    "offset": [
+      4,
+      0
+    ]
+  },
+  "tier_stack_panel/tier_label_holder/tier_label_locked": {
+    "offset": [
+      4,
+      0
+    ]
+  },
+  "exp_progress_bar": {
+    "size": [
+      306,
+      10
+    ],
+    "offset": [
+      0,
+      34
+    ]
+  },
+  "exp_progress_bar/empty_progress_bar/progress_bar_nub": {
+    "size": [
+      "100% - 20px",
+      "100%"
+    ]
+  },
+  "trade_details/item_panel_image": {
+    "size": [
+      "100%c + 16px",
+      "100%c + 16px"
+    ]
+  },
+  "trade_details/item_panel_image/item_text_label": {
+    "max_size": [
+      160,
+      120
+    ],
+    "font_scale_factor": 2
+  },
+  "trade_details_button": {
+    "size": [
+      56,
+      36
+    ],
+    "$button_content_size": [
+      "100% - 8px",
+      "100% - 8px"
+    ]
+  },
+  "item_slot_holder/trade_details_1_button": {
+    "size": [
+      0,
+      24
+    ]
+  },
+  "item_slots_stack_panel": {
+    "size": [
+      208,
+      "100%cm"
+    ]
+  },
+  "item_slots_stack_panel/pointing_right_arrow_holder/arrow_right_image": {
+    "size": [
+      "100% + 6px",
+      26
+    ],
+    "offset": [
+      0,
+      4
+    ]
+  },
+  "item_slots_stack_panel/pointing_left_arrow_holder/arrow_left_image": {
+    "size": [
+      "100% + 6px",
+      26
+    ],
+    "offset": [
+      0,
+      -4
+    ]
+  },
+  "top_half_stack_panel/padding_1": {
+    "size": [
+      2,
+      0
+    ]
+  },
+  "top_half_stack_panel/how_to_play_button_holder": {
+    "size": [
+      "100%c - 2px",
+      0
+    ]
+  },
+  "top_half_panel": {
+    "size": [
+      "100% - 20px",
+      "50% - 44px"
+    ],
+    "offset": [
+      0,
+      30
+    ]
+  },
+  "villager_name_label": {
+    "offset": [
+      0,
+      10
+    ],
+    "font_scale_factor": 2
+  },
+  "center_fold": {
+    "size": [
+      8,
+      332
+    ]
+  },
+  "center_fold/center_bg": {
+    "size": [
+      "100% + 16px",
+      "100% - 12px"
+    ]
+  },
+  "left_panel": {
+    "size": [
+      248,
+      332
+    ]
+  },
+  "right_panel": {
+    "size": [
+      352,
+      332
+    ],
+    "$hh_classic_slot_size": [
+      36,
+      36
+    ],
+    "$cell_image_size": [
+      36,
+      36
+    ],
+    "$item_renderer_panel_size": [
+      36,
+      36
+    ],
+    "$item_renderer_size": [
+      32,
+      32
+    ],
+    "$durability_bar_size": [
+      24,
+      2
+    ],
+    "$durability_bar_offset": [
+      0,
+      10
+    ],
+    "$hh_classic_text_scale": 2,
+    "$hh_classic_hotbar_size": [
+      324,
+      36
+    ],
+    "$hh_classic_hotbar_offset": [
+      0,
+      -10
+    ],
+    "$hh_classic_inventory_panel_size": [
+      176,
+      166
+    ],
+    "$hh_classic_inventory_grid_size": [
+      324,
+      108
+    ],
+    "$hh_classic_inventory_grid_offset": [
+      0,
+      -52
+    ],
+    "$hh_classic_close_size": [
+      42,
+      42
+    ],
+    "$close_button_panel_size": [
+      30,
+      30
+    ],
+    "$hh_classic_inventory_section_size": [
+      "100%",
+      186
+    ],
+    "$hh_classic_inventory_label_offset": [
+      14,
+      6
+    ]
+  },
+  "trade_toggle": {
+    "$toggle_size|default": [
+      "100%",
+      44
+    ]
+  },
+  "item_slot": {
+    "size": [
+      56,
+      56
+    ],
+    "$cell_image_size": [
+      56,
+      56
+    ],
+    "$item_renderer_panel_size": [
+      56,
+      56
+    ],
+    "$item_renderer_size": [
+      48,
+      48
+    ],
+    "$durability_bar_size": [
+      36,
+      2
+    ],
+    "$durability_bar_offset": [
+      0,
+      16
+    ],
+    "$hh_classic_text_scale": 2
+  },
+  "trade_button": {
+    "size": [
+      84,
+      40
+    ],
+    "$button_font_scale_factor": 2,
+    "$button_text_max_size": [
+      "100%",
+      22
+    ]
+  },
+  "how_to_play_button": {
+    "size": [
+      36,
+      40
+    ],
+    "$button_font_scale_factor": 2,
+    "$button_text_max_size": [
+      "100%",
+      22
+    ]
+  }
+}

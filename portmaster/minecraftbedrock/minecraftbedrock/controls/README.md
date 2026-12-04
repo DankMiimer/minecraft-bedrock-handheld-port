@@ -10,6 +10,14 @@ input and are deliberately excluded from the game database. RG34XXSP needs
 both forms because the same physical A button is SDL raw `b3` but
 linux-gamepad evdev index `b1`.
 
+The SDL file is a fallback: PortMaster's own export, when present, comes after
+it and wins. On Knulli that export is the `/tmp/gamecontrollerdb.txt` configgen
+writes when ES launches a port, and it maps SDL `a` to the bottom button
+(`a:b4,b:b3,x:b5,y:b6`). The fallback copies those face-button roles so a launch
+without the export, e.g. after a reboot from SSH, does not swap confirm and back.
+Players who prefer the printed labels can add a line to
+`config/controller-overrides.sdl.txt`, which is applied last.
+
 `run_bedrock.sh` concatenates the non-SDL files. The patched linux-gamepad
 backend prefers an exact GUID-and-controller-name match. It falls back to a
 GUID-only match only when that GUID has a single mapping. This matters on

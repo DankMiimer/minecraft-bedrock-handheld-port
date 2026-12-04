@@ -18,25 +18,27 @@
 # and the glibc loader these binaries ask for is still absent.
 #
 # MCPE_PROBE_ROOT is honoured so the CFW fixtures can exercise this directly.
-mcpe_loader_present() { # arm64|armhf
+mcpe_loader_path() { # arm64|armhf -> matching dynamic loader
   local probe="${MCPE_PROBE_ROOT:-}" candidate
   case "$1" in
     arm64)
       for candidate in /lib/ld-linux-aarch64.so.1 /usr/lib/ld-linux-aarch64.so.1 \
                        /lib64/ld-linux-aarch64.so.1; do
-        [ -e "$probe$candidate" ] && return 0
+        [ -e "$probe$candidate" ] && { printf '%s\n' "$probe$candidate"; return 0; }
       done
       ;;
     armhf)
       for candidate in /lib/ld-linux-armhf.so.3 /usr/lib/ld-linux-armhf.so.3 \
                        /usr/lib32/ld-linux-armhf.so.3 \
                        /usr/arm-linux-gnueabihf/lib/ld-linux-armhf.so.3; do
-        [ -e "$probe$candidate" ] && return 0
+        [ -e "$probe$candidate" ] && { printf '%s\n' "$probe$candidate"; return 0; }
       done
       ;;
   esac
   return 1
 }
+
+mcpe_loader_present() { mcpe_loader_path "$1" >/dev/null; }
 
 mcpe_choose_default_abi() { # has64 has32 usable64 usable32 profile backend host_arch mem_kb
   local has64="$1" has32="$2" usable64="$3" usable32="$4"

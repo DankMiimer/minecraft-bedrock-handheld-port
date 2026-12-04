@@ -1,0 +1,145 @@
+{
+  "namespace": "general_section",
+  "general_button": {
+    "$glyph_size": [
+      22,
+      24
+    ]
+  },
+  "account_button": {
+    "$glyph_size": [
+      22,
+      24
+    ]
+  },
+  "storage_management_button": {
+    "$glyph_size": [
+      34,
+      32
+    ]
+  },
+  "edu_cloud_storage_button": {
+    "$glyph_size": [
+      40,
+      28
+    ]
+  },
+  "creator_button": {
+    "$glyph_size": [
+      34,
+      34
+    ]
+  },
+  "video_button": {
+    "$glyph_size": [
+      30,
+      24
+    ]
+  },
+  "view_subscriptions_button": {
+    "$glyph_size": [
+      30,
+      26
+    ]
+  },
+  "vr_button": {
+    "$glyph_size": [
+      38,
+      22
+    ]
+  },
+  "accessibility_button": {
+    "$glyph_size": [
+      38,
+      40
+    ]
+  },
+  "sound_button": {
+    "$glyph_size": [
+      32,
+      24
+    ]
+  },
+  "sound_section": {
+    "$spatialPatternsPadding": [
+      "100%",
+      72
+    ],
+    "$audioSlidersSize": [
+      "75% - 4px",
+      32
+    ]
+  },
+  "language_button": {
+    "$glyph_size": [
+      50,
+      26
+    ]
+  },
+  "preview_button": {
+    "$glyph_size": [
+      30,
+      30
+    ]
+  },
+  "automation_button": {
+    "$glyph_size": [
+      30,
+      30
+    ]
+  },
+  "discovery_debug_button": {
+    "$glyph_size": [
+      30,
+      30
+    ]
+  },
+  "debug_button": {
+    "$glyph_size": [
+      30,
+      30
+    ]
+  },
+  "realms_debug_button": {
+    "$glyph_size": [
+      30,
+      30
+    ]
+  },
+  "marketplace_debug_button": {
+    "$glyph_size": [
+      36,
+      36
+    ]
+  },
+  "gatherings_debug_button": {
+    "$glyph_size": [
+      36,
+      36
+    ]
+  },
+  "ui_debug_button": {
+    "$glyph_size": [
+      32,
+      32
+    ]
+  },
+  "edu_debug_button": {
+    "$glyph_size": [
+      32,
+      32
+    ]
+  },
+  "flighting_debug_button": {
+    "$glyph_size": [
+      30,
+      30
+    ]
+  },
+  "how_to_play_button": {
+    "$glyph_size": [
+      30,
+      30
+    ]
+  }
+}

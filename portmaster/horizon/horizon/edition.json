@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "horizon.aarch64",
+  "version": "2.1.0",
+  "name": "Horizon (Rust Edition)",
+  "payload": "horizon",
+  "entrypoint": "Horizon.sh",
+  "channel": "stable",
+  "stability": "experimental",
+  "host_abis": [
+    "aarch64"
+  ],
+  "updater_schema": 2
+}

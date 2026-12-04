@@ -39,23 +39,31 @@ jobs:
         include:
           - arch: aarch64
             edition: standard
+            recipe: Dockerfile
           - arch: armhf
             edition: standard
+            recipe: Dockerfile.armhf-buster
           - arch: aarch64
             edition: rgds
+            recipe: Dockerfile
     steps:
       - uses: actions/checkout@v4
       - name: Pinned client build
         run: |
           mkdir -p build/container-output
-          docker build --file build/clients/Dockerfile \
+          docker build --file build/clients/${{ matrix.recipe }} \
             --build-arg TARGET_ARCH=${{ matrix.arch }} \
             --build-arg EDITION=${{ matrix.edition }} \
             --output type=local,dest=build/container-output .
+      - name: Verify actual ELF baseline and provenance
+        run: python3 scripts/check_client_requirements.py build/container-output/mcpelauncher-client.${{ matrix.arch }}.${{ matrix.edition }}
       - uses: actions/upload-artifact@v4
         with:
           name: client-${{ matrix.arch }}-${{ matrix.edition }}
-          path: build/container-output/mcpelauncher-client.${{ matrix.arch }}.${{ matrix.edition }}
+          path: |
+            build/container-output/mcpelauncher-client.${{ matrix.arch }}.${{ matrix.edition }}
+            build/container-output/mcpelauncher-client.${{ matrix.arch }}.${{ matrix.edition }}.buildinfo.json
+            build/container-output/mcpelauncher-client.${{ matrix.arch }}.${{ matrix.edition }}.deps/**
           if-no-files-found: error
 
   companions:

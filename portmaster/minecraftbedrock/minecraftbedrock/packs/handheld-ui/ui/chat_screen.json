@@ -1,0 +1,95 @@
+{
+  "namespace": "chat",
+
+  "down_arrow_image": { "size": [24, 16] },
+  "keyboard_image": { "size": [18, 14] },
+  "copy_image": { "size": [24, 24] },
+  "paste_image": { "size": [24, 24] },
+  "gear_image": { "size": [28, 28] },
+  "send_image": { "size": [42, 36] },
+  "send_panel": { "size": [88, 34] },
+  "send_panel/gamepad_x_button": { "size": [46, "100%"] },
+  "send_panel/gamepad_x_button/side_padding": { "size": [4, "100%"] },
+
+  "small_button": { "size": [54, 54] },
+  "send_button": { "size": ["100%c", 54] },
+
+  "messages_text/text": { "font_scale_factor": 2 },
+  "messages_scrolling_panel": {
+    "size": ["100%-2px", "100%-100px"],
+    "offset": [2, -54],
+    "$scroll_size": [10, "100%-8px"]
+  },
+
+  "text_edit_box": {
+    "size": ["fill", 54],
+    "$font_size": "large"
+  },
+
+  "auto_complete_panel_contents_with_item": { "size": ["100%", 20] },
+  "auto_complete_panel_contents_with_item/auto_complete_item_renderer": {
+    "size": [16, 16],
+    "offset": [4, 0]
+  },
+  "auto_complete_panel_contents_with_item/text": {
+    "offset": [4, 0],
+    "font_scale_factor": 2
+  },
+  "commands_panel": {
+    "offset": [0, -54],
+    "size": ["100%", "100%-100px"]
+  },
+
+  "chat_bottom_panel": {
+    "size": ["100%", 54],
+    "min_size": ["100%", 54]
+  },
+
+  "title_text/title_panel": {
+    "size": ["default", 20],
+    "offset": [0, -2],
+    "font_scale_factor": 2
+  },
+  "handheld_back_button_content": {
+    "type": "stack_panel",
+    "orientation": "horizontal",
+    "size": ["100%c", 32],
+    "offset": [0, 4],
+    "controls": [
+      {
+        "chevron_panel": {
+          "type": "panel",
+          "size": ["100%c", "100%c"],
+          "controls": [
+            {
+              "left_chevron@common.chevron_image": {
+                "texture": "textures/ui/chevron_left",
+                "size": [8, 14],
+                "offset": [0, -2],
+                "color": "$text_color"
+              }
+            }
+          ]
+        }
+      },
+      { "padding1": { "type": "panel", "size": [8, "100%"] } },
+      {
+        "label_panel": {
+          "type": "panel",
+          "size": ["100%c", "100%c"],
+          "controls": [
+            { "label@common_buttons.new_ui_binding_button_label": { "offset": [0, -4] } }
+          ]
+        }
+      }
+    ]
+  },
+  "back_content_panel/back_button": {
+    "$button_content": "chat.handheld_back_button_content",
+    "$button_font_scale_factor": 2,
+    "$button_text_max_size": ["default", 20]
+  },
+  "back_content_panel/gamepad_back_helper": { "size": ["100%c", 52] },
+  "chat_header": { "size": ["100%", 46] },
+  "chat_header/title_panel": { "size": ["100%", 40] }
+}

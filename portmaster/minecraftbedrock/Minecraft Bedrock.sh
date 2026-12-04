@@ -2,7 +2,7 @@
 # Minecraft Bedrock Edition (mcpelauncher, EGLUT/Weston) — manual install.
 # Target: ARM handhelds on Knulli/muOS H700, ROCKNIX/Aurknix Mali devices,
 # and RK3326/R36S-class PortMaster setups via the 32-bit SDL path.
-# Reference gates: RG34XX-SP/H700 and R36S/armhf. RGDS uses its own edition.
+# Reference gates: RG34XX-SP/H700, standard RGDS, and R36S/armhf.
 #
 # Place this script and the minecraftbedrock/ folder together in your ports
 # directory. muOS split installs are also supported:
@@ -31,17 +31,18 @@ case "$HOST_MACHINE" in
 esac
 
 # Native 32-bit firmwares need PortMaster's armhf mod path before CFW mods are
-# sourced. On 64-bit firmwares the launcher can still choose the armhf binary
-# later when it is the better fit (R36S-style low-memory path).
+# sourced. A 64-bit kernel can still have a 32-bit native userland. getconf
+# describes the running userland; uname alone cannot establish its ABI.
+# Dual-ABI 64-bit firmwares may still select the armhf game client later.
 case "$HOST_MACHINE" in
-  aarch64|arm64) ;;
+  aarch64|arm64)
+    [ "$(getconf LONG_BIT 2>/dev/null)" != 32 ] || export PORT_32BIT=Y ;;
   *) export PORT_32BIT=Y ;;
 esac
 
-# A handheld launcher control.txt is optional for this port (the 64-bit
-# EGLUT client maps pads itself), but source it when present for ESUDO,
-# CFW_NAME, directory, pm_platform_helper — and get_controls, whose SDL
-# mapping line the 32-bit SDL client and the LOVE menu use.
+# Source the installed PortMaster integration for ESUDO, CFW_NAME, directory,
+# pm_platform_helper and get_controls. Its effective SDL mapping is shared by
+# the LOVE menu and both client ABIs.
 XDG_DATA_HOME=${XDG_DATA_HOME:-$HOME/.local/share}
 PM_DIR="$(printf '\120\157\162\164\115\141\163\164\145\162')"
 # A PortMaster control.txt may legitimately redirect controlfolder at a fuller
@@ -107,9 +108,12 @@ SCRIPT_DIR="$PORTDIR"
 # files sourced above, so it cannot run any earlier than this point.
 
 try_game_dir() {
-  [ -f "$1/run_bedrock.sh" ] && [ -f "$1/setup_apk.sh" ] &&
-    { echo "$1"; return 0; }
-  return 1
+  if [ -d "${1%/*}/.${1##*/}.update-pending" ] ||
+     { [ -f "$1/run_bedrock.sh" ] && [ -f "$1/setup_apk.sh" ]; }; then
+    printf '%s\n' "$1"
+  else
+    return 1
+  fi
 }
 
 pick_game_dir() {
@@ -135,6 +139,22 @@ pick_game_dir() {
 }
 
 GAMEDIR="${MCPE_GAMEDIR_OVERRIDE:-$(pick_game_dir)}"
+recover_port_update() {
+  local payload="$1" pending
+  pending="${payload%/*}/.${payload##*/}.update-pending"
+  [ -d "$pending" ] || return 0
+  python3 "$pending/recover.py" recover "$payload" || {
+    echo "Could not recover the pending update for ${payload##*/}." >&2
+    return 1
+  }
+}
+recover_port_update "$GAMEDIR" || exit 1
+# A first RGDS installation started from the standard menu can be interrupted
+# before it has its own entrypoint to run recovery.
+if [ "$PAYLOAD_NAME" = minecraftbedrock ]; then
+  recover_port_update "${GAMEDIR%/*}/minecraftbedrock-rgds" || exit 1
+  recover_port_update "${GAMEDIR%/*}/horizon" || exit 1
+fi
 export GAMEDIR
 CONFDIR="$GAMEDIR/config"
 
@@ -148,6 +168,7 @@ mcpe_startup_mark() {
 }
 # shellcheck disable=SC1091
 source "$GAMEDIR/lib/common.sh" || { echo "Missing common runtime helpers."; exit 1; }
+source "$GAMEDIR/lib/controls.sh" || { echo "Missing controller mapping helpers."; exit 1; }
 source "$GAMEDIR/lib/message.sh" || { echo "Missing message helpers."; exit 1; }
 # The breadcrumb is opened before anything that can hang, and the launcher log
 # is not truncated until after the capability probe, so these two files are the
@@ -272,11 +293,9 @@ show_msg() {
   return 0
 }
 
-# The standard build intentionally has no RGDS dual-screen payload. Its only
-# RGDS-specific behavior is this redirect into the separately versioned build.
-if [ "$MCPE_EDITION_ID" = minecraftbedrock.standard ] && [ "${MCPE_IS_RGDS:-0}" = 1 ]; then
-  export MCPE_REDIRECT_RGDS=1
-fi
+# The standard edition also runs on RGDS as a normal primary-display app.
+# The experimental companion is never a prerequisite for basic gameplay.
+unset MCPE_REDIRECT_RGDS
 
 # version_env.py imports the APK verifier and costs about half a second on an
 # H700 microSD even when it only reads JSON. Resolve once before the menu and
@@ -363,7 +382,7 @@ MENU_WANTED=0
 MENU_UNAVAILABLE_REASON=""
 if [ "${MCPE_MENU:-auto}" = 0 ]; then
   MENU_UNAVAILABLE_REASON="switched off with MCPE_MENU=0"
-elif [ -n "${MCVER_OVERRIDE:-}" ]; then
+elif [ -n "${MCVER_OVERRIDE:-}" ] && [ "${MCPE_MENU:-auto}" != 1 ]; then
   MENU_UNAVAILABLE_REASON="skipped because MCVER_OVERRIDE pins a version"
 elif [ ! -f "$GAMEDIR/menu/main.lua" ]; then
   MENU_UNAVAILABLE_REASON="this payload has no menu/main.lua"
@@ -703,7 +722,7 @@ menu_stop_frontend() {
   # PortMaster/CFW launch wrappers normally own frontend suspension. The old
   # internal kill/restart path is retained only as an explicit compatibility
   # escape hatch for direct/manual launches.
-  [ "${MCPE_MANAGE_FRONTEND:-0}" = 1 ] || return
+  [ "${MCPE_MANAGE_FRONTEND:-0}" = 1 ] || return 0
   pidof sway >/dev/null 2>&1 && return
   if mcpe_is_cfw muos; then
     if pidof frontend.sh >/dev/null 2>&1 || pidof muxlaunch >/dev/null 2>&1; then
@@ -714,8 +733,8 @@ menu_stop_frontend() {
     return
   fi
   mcpe_is_knulli && return
-  [ -x "$ES_INIT" ] || return
-  pidof emulationstation >/dev/null 2>&1 || return
+  [ -x "$ES_INIT" ] || return 0
+  pidof emulationstation >/dev/null 2>&1 || return 0
   MENU_STOPPED_ES=1
   $ESUDO "$ES_INIT" stop
 }
@@ -900,6 +919,54 @@ menu_do_download() { # version-code[:arm64|armhf]
   fi
 }
 
+horizon_installable() {
+  [ "$MCPE_EDITION_ID" = minecraftbedrock.standard ] &&
+    [ "${MCPE_HAS_ARM64_LOADER:-0}" = 1 ] &&
+    [ "${PORT_32BIT:-N}" != Y ]
+}
+
+find_horizon_runtime() {
+  horizon_installable || return 1
+  local root
+  for root in "$PORTDIR" "$(dirname "$GAMEDIR")"; do
+    if [ -f "$root/Horizon.sh" ] && [ -r "$root/Horizon.sh" ] &&
+       [ -f "$root/horizon/bin/horizon-client" ]; then
+      chmod +x "$root/horizon/bin/horizon-client" "$root/horizon/bin/horizon-ctl" "$root/horizon/bin/horizon-prepare" 2>/dev/null || true
+      [ -x "$root/horizon/bin/horizon-client" ] || continue
+      printf '%s\n' "$root/Horizon.sh"
+      return 0
+    fi
+  done
+  return 1
+}
+
+find_horizon_launcher() {
+  local launcher game_dir
+  launcher="$(find_horizon_runtime)" || return 1
+  game_dir="$(dirname "$launcher")/horizon"
+  if [ -f "$game_dir/resources/asset-index.json" ] && [ -d "$game_dir/resources/assets" ]; then
+    printf '%s\n' "$launcher"
+    return 0
+  fi
+  return 1
+}
+
+menu_run_port_updater() {
+  local updater_tmp status
+  if [ ! -f "$GAMEDIR/update_port.sh" ]; then
+    show_msg "Updater missing (update_port.sh)." "Re-install the port from the release zip."
+    return 1
+  fi
+  # The updater can replace its own file and this entrypoint. Run from a
+  # private copy, then exit through the frontend restoration trap.
+  updater_tmp="$(mktemp "${TMPDIR:-/tmp}/minecraftbedrock-update.XXXXXX")" || return 1
+  cp "$GAMEDIR/update_port.sh" "$updater_tmp" &&
+    MCPE_ENTRY_DIR="$PORTDIR" MCPE_GAMEDIR="$GAMEDIR" bash "$updater_tmp"
+  status=$?
+  rm -f -- "$updater_tmp"
+  return "$status"
+}
+
 run_launcher_menu() {
   [ -n "$MENU_LOVE_TXT" ] || return 1
   # shellcheck disable=SC1090
@@ -917,17 +984,17 @@ run_launcher_menu() {
   # the panel at the same time. Composited CFWs retain the live handoff path.
   mcpe_is_knulli && export MCPE_MENU_EXIT_ON_PLAY=1
   local action arg love_status love_pid menu_gptk_pid menu_controller_file menu_controller_config
-  local menu_ready_watch_pid
-  menu_controller_file="${SDL_GAMECONTROLLERCONFIG_FILE:-/tmp/gamecontrollerdb.txt}"
-  menu_controller_config="${sdl_controllerconfig:-}"
+  local menu_ready_watch_pid horizon_launcher horizon_status
+  local firmware_sdl_config="${SDL_GAMECONTROLLERCONFIG:-}"
+  local firmware_sdl_file="${SDL_GAMECONTROLLERCONFIG_FILE:-}"
+  mcpe_prepare_controls || return 1
+  menu_controller_file="$MCPE_CONTROLLER_MAPPING_FILE"
+  menu_controller_config="$SDL_GAMECONTROLLERCONFIG"
   # LOVE consumes SDL raw indices, while mcpelauncher's linux-gamepad backend
   # consumes a different evdev-derived index space. Never feed the game map to
   # LOVE: it makes the face buttons and shoulders appear unrelated.
-  if [ "${MCPE_HOST_PROFILE:-}" = h700 ] &&
-     [ -s "$GAMEDIR/controls/rg34xxsp.sdl.gamecontrollerdb.txt" ]; then
-    menu_controller_file="$GAMEDIR/controls/rg34xxsp.sdl.gamecontrollerdb.txt"
-    menu_controller_config="$(awk 'NF && $1 !~ /^#/' "$menu_controller_file")"
-  fi
+  # Measured SDL fallbacks are merged first, followed by PortMaster and user
+  # overrides. No model-specific branch can discard a deliberate remap.
   while :; do
     # APK inspection can be expensive for large split sets. Keep the frontend
     # visible until the cached inventory is ready, then hand display/input to
@@ -935,6 +1002,14 @@ run_launcher_menu() {
     refresh_apk_groups || true
     mcpe_startup_mark "APK inventory ready"
     refresh_downloader_menu_state
+    export MCPE_MENU_HORIZON=0
+    export MCPE_HORIZON_INSTALLABLE=0
+    horizon_installable && export MCPE_HORIZON_INSTALLABLE=1
+    if horizon_launcher="$(find_horizon_launcher)"; then
+      export MCPE_MENU_HORIZON=1
+    elif horizon_launcher="$(find_horizon_runtime)"; then
+      export MCPE_MENU_HORIZON=2
+    fi
     menu_stop_frontend || exit 1
     : > "$CONFDIR/menu_action.txt"
     rm -f "$CONFDIR/menu_first_frame.txt"
@@ -1006,6 +1081,26 @@ run_launcher_menu() {
         valid_plain_name "$arg" && [ -d "$GAMEDIR/versions/$arg" ] &&
           export MCVER_OVERRIDE="$arg"
         return 0
+        ;;
+      play_horizon)
+        if ! horizon_launcher="$(find_horizon_launcher)"; then
+          MCPE_MENU_STATUS="Horizon installation is incomplete or unavailable."
+          continue
+        fi
+        # LOVE and its input helper have exited. Horizon owns its runtime,
+        # controller mapping and data, while this launcher restores the frontend.
+        mcpe_stage horizon
+        (
+          unset GAMEDIR CONFDIR MCPE_GAMEDIR SDL_GAMECONTROLLERCONFIG SDL_GAMECONTROLLERCONFIG_FILE
+          [ -z "$firmware_sdl_config" ] || export SDL_GAMECONTROLLERCONFIG="$firmware_sdl_config"
+          [ -z "$firmware_sdl_file" ] || export SDL_GAMECONTROLLERCONFIG_FILE="$firmware_sdl_file"
+          cd -- "$(dirname "$horizon_launcher")" && exec bash "$horizon_launcher"
+        )
+        horizon_status=$?
+        mcpe_report_set horizon_exit "$horizon_status"
+        echo "Horizon exited with code $horizon_status. See horizon/launch.log."
+        mcpe_stage done
+        exit "$horizon_status"
         ;;
       install)
         menu_do_install
@@ -1097,15 +1192,13 @@ run_launcher_menu() {
         ;;
       install_rgds)
         echo "Menu: RGDS edition install chosen."
-        if [ -f "$GAMEDIR/update_port.sh" ]; then
-          updater_tmp="${TMPDIR:-/tmp}/minecraftbedrock-update-$$.sh"
-          cp -f "$GAMEDIR/update_port.sh" "$updater_tmp"
-          MCPE_UPDATE_TARGET_EDITION=minecraftbedrock.rgds \
-          MCPE_ENTRY_DIR="$PORTDIR" MCPE_GAMEDIR="$GAMEDIR" \
-            bash "$updater_tmp" || true
-          rm -f "$updater_tmp"
-        fi
-        exit 0
+        MCPE_UPDATE_TARGET_EDITION=minecraftbedrock.rgds menu_run_port_updater
+        exit $?
+        ;;
+      update_horizon)
+        echo "Menu: Horizon edition install/update chosen."
+        MCPE_UPDATE_TARGET_EDITION=horizon.aarch64 menu_run_port_updater
+        exit $?
         ;;
       selftest)
         # Answers "will this work here?" without installing an APK or starting
@@ -1141,24 +1234,9 @@ run_launcher_menu() {
         fi
         ;;
       update)
-        # Self-update. The updater overwrites this very script, which is
-        # safe only because this whole function was parsed before running:
-        # run the updater from a copy (its own file also gets overwritten;
-        # it protects itself the same way), then exit WITHOUT reading
-        # anything further from this file. The EXIT trap restores the
-        # frontend that the menu phase stopped.
         echo "Menu: update chosen."
-        if [ -f "$GAMEDIR/update_port.sh" ]; then
-          updater_tmp="${TMPDIR:-/tmp}/minecraftbedrock-update-$$.sh"
-          cp -f "$GAMEDIR/update_port.sh" "$updater_tmp"
-          MCPE_ENTRY_DIR="$PORTDIR" MCPE_GAMEDIR="$GAMEDIR" \
-            bash "$updater_tmp" || true
-          rm -f "$updater_tmp"
-        else
-          show_msg "Updater missing (update_port.sh)." \
-                   "Re-install the port from the release zip."
-        fi
-        exit 0
+        menu_run_port_updater
+        exit $?
         ;;
       exit)
         echo "Menu: exit chosen."
@@ -1188,13 +1266,6 @@ if [ -n "$MENU_LOVE_TXT" ]; then
   fi
 elif [ "$MENU_WANTED" = 1 ]; then
   echo "Launcher menu runtime unavailable; using legacy autoplay (set MCPE_MENU=1 to require the menu)."
-fi
-
-if [ "${MCPE_REDIRECT_RGDS:-0}" = 1 ]; then
-  show_msg "This is an RGDS dual-screen device." \
-           "Install 'Minecraft Bedrock RGDS' from the release page." \
-           "The lightweight standard edition will not start here."
-  exit 2
 fi
 
 # The menu can delete versions; re-check before launching.

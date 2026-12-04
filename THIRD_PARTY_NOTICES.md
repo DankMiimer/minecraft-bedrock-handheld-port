@@ -14,6 +14,8 @@ This repository is a distribution wrapper around several upstream projects.
 | Google-Play-API (`gplaydl`, `gplayver`) | https://github.com/minecraft-linux/Google-Play-API | Apache-2.0 (license beside the optional downloader binaries) |
 | `mcpe-signin` (downloader sign-in window) | `tools/ondevice-downloader/google-signin-quick/main.cpp` in this repository | GPL-3.0-or-later |
 | `libqt-xcb-glx-compat.so` (downloader Qt GLX probe shim) | `tools/ondevice-downloader/qt-xcb-glx-compat.c` in this repository | GPL-3.0-or-later |
+| Horizon (`horizon-client`, `horizon-ctl`, `horizon-prepare`) | https://github.com/horizon-rust/horizon · https://github.com/gamecorner-033/horizon-muos | MIT (`horizon/licenses/LICENSE.horizon.txt`) |
+| `h700-present` (`fbdev-probe`, `horizon-audit.so`) | `source_release/h700-present/` (vendor from https://github.com/Producdevity/portmaster-unity-toolkit `6a243dc6eb41396efbe9e42bd9b31ebec747f3ca`) | MIT (`licenses/LICENSE.h700-present.txt`) |
 
 Every executable shipped with the on-device downloader is recorded in
 `portmaster/minecraftbedrock/minecraftbedrock/downloader/PROVENANCE.json` with

@@ -4,24 +4,40 @@ set -u
 ENTRY_DIR="$(cd "$(dirname "$0")" && pwd)"
 PAYLOAD=minecraftbedrock-rgds
 
+try_payload() {
+  local candidate="$1"
+  if [ -f "$candidate/launcher_entry.sh" ] || [ -d "${candidate%/*}/.$PAYLOAD.update-pending" ]; then
+    printf '%s\n' "$candidate"
+  else
+    return 1
+  fi
+}
+
 find_payload() {
   local root parent
   for root in "$ENTRY_DIR/$PAYLOAD" \
               "/mnt/mmc/ports/$PAYLOAD" "/mnt/sdcard/ports/$PAYLOAD" \
               "/storage/ports/$PAYLOAD" "/roms/ports/$PAYLOAD" \
               "/userdata/roms/ports/$PAYLOAD"; do
-    [ -f "$root/launcher_entry.sh" ] && { printf '%s\n' "$root"; return 0; }
+    try_payload "$root" && return 0
   done
   parent="$(dirname "$ENTRY_DIR")"
   [ "$(basename "$ENTRY_DIR" | tr '[:upper:]' '[:lower:]')" = ports ] &&
     [ "$(basename "$parent" | tr '[:upper:]' '[:lower:]')" = roms ] && {
       root="$(dirname "$parent")/ports/$PAYLOAD"
-      [ -f "$root/launcher_entry.sh" ] && { printf '%s\n' "$root"; return 0; }
+      try_payload "$root" && return 0
     }
   return 1
 }
 
 GAMEDIR="$(find_payload)" || { echo "Minecraft Bedrock RGDS payload not found."; exit 1; }
+pending="${GAMEDIR%/*}/.$PAYLOAD.update-pending"
+if [ -d "$pending" ]; then
+  python3 "$pending/recover.py" recover "$GAMEDIR" || {
+    echo "Could not recover the pending RGDS update." >&2
+    exit 1
+  }
+fi
 export MCPE_PAYLOAD_NAME_OVERRIDE="$PAYLOAD"
 export MCPE_GAMEDIR_OVERRIDE="$GAMEDIR"
 export MCPE_ENTRY_DIR_OVERRIDE="$ENTRY_DIR"

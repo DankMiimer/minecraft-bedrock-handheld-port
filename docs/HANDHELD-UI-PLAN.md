@@ -179,3 +179,10 @@ That override is now the single remaining item for this part of the UI. The
 wider acceptance matrix - durability, armour/air/XP, containers and trading,
 other languages, version switching - and the whole effects/performance matrix
 remain open, and no FPS gain is claimed.
+
+Pack 0.2.0 (2026-12-01) extends the 2x pass to the world list, saved-world
+rows, common dialogs, chat, Pocket tooltips, settings, the pause sidebar and
+the Pocket chest family and furnace, and adds an experimental surface-scale
+variant that pairs the client viewport scale with a 2x hotbar. Device results,
+the Classic and container gaps, and what stays experimental are recorded in
+[UI-SCALING.md](UI-SCALING.md#second-handheld-ui-pass-2026-12-01-on-device-not-yet-released).

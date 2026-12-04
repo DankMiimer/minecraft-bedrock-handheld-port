@@ -22,6 +22,9 @@ source "$GAMEDIR/lib/audio.sh" || {
   echo "Missing audio backend helpers."
   exit 1
 }
+source "$GAMEDIR/lib/graphics.sh" || exit 1
+source "$GAMEDIR/lib/controls.sh" || exit 1
+source "$GAMEDIR/lib/frame_metrics.sh" || exit 1
 
 BIN64="$GAMEDIR/bin/mcpelauncher-client"
 BIN32="$GAMEDIR/bin32/mcpelauncher-client"
@@ -49,11 +52,13 @@ V_HAS64=0 V_HAS32=0
 [ -f "$GAMEDIR/versions/$MCVER_OVERRIDE/lib/arm64-v8a/libminecraftpe.so" ] && V_HAS64=1
 [ -f "$GAMEDIR/versions/$MCVER_OVERRIDE/lib/armeabi-v7a/libminecraftpe.so" ] && V_HAS32=1
 ARM64_USABLE=0
-if [ -f "$BIN64" ] && mcpe_loader_present arm64; then
+if [ -x "$BIN64" ] && mcpe_loader_present arm64 &&
+   mcpe_client_display_available arm64 "${MCPE_GRAPHICS_BACKEND_RESOLVED:-none}"; then
   ARM64_USABLE=1
 fi
 ARMHF_USABLE=0
-if [ -f "$BIN32" ] && mcpe_loader_present armhf && [ -e /dev/dri/card0 ]; then
+if [ -x "$BIN32" ] && mcpe_loader_present armhf &&
+   mcpe_client_display_available armhf "${MCPE_GRAPHICS_BACKEND_RESOLVED:-none}"; then
   ARMHF_USABLE=1
 fi
 MEM_KB="$(mcpe_meminfo_kb || echo 0)"
@@ -115,14 +120,27 @@ if [ -f "$GAMEDIR/handheld_ui.py" ]; then
   # The menu's Handheld UI toggle arrives as a request, not a command: the
   # manager still applies the version/ABI/library gate, so switching to a build
   # the pack was never measured against turns it off instead of failing here.
+  # Read the toggle from settings.cfg here rather than trusting the environment
+  # exported earlier in the launch. The menu rewrites that file as it starts the
+  # game and it is the authoritative record, but on the menu path the launch has
+  # been observed running with the previous value: the environment said
+  # handheld_ui=0 while the file already said 1, and ui_zoom lagged the same way.
+  # This stage runs after the menu has exited, so the file cannot be stale here.
+  # The environment is still the fallback, for MCPE_MENU=0 and developer runs
+  # where no saved setting exists.
+  HANDHELD_UI_WANTED="${MCPE_HANDHELD_UI:-}"
+  HANDHELD_UI_SAVED="$(sed -n 's/^handheld_ui=\([01]\)$/\1/p' \
+    "$GAMEDIR/config/settings.cfg" 2>/dev/null | tail -1)"
+  [ -n "$HANDHELD_UI_SAVED" ] && HANDHELD_UI_WANTED="$HANDHELD_UI_SAVED"
   HANDHELD_UI_REQUEST=()
-  case "${MCPE_HANDHELD_UI:-}" in
+  case "$HANDHELD_UI_WANTED" in
     1) HANDHELD_UI_REQUEST=(--request on) ;;
     0) HANDHELD_UI_REQUEST=(--request off) ;;
   esac
   python3 "$GAMEDIR/handheld_ui.py" sync \
     --profile "$MCPE_DATA_ROOT_OVERRIDE" --version "$MCVER_OVERRIDE" \
     --abi "$ABI" "${HANDHELD_UI_REQUEST[@]}" \
+    --surface-scale "${MCPE_UI_LAYOUT_SCALE:-}" \
     --library-sha256 "${MCPE_GAME_LIBRARY_SHA256:-}" || exit 1
 fi
 # Device memory. Resolved before the ABI presets so the measured tier is what
@@ -149,6 +167,8 @@ else
   echo "Arm64 handheld preset: ${MCPE_MAX_FPS} fps (version ${MCVER_NAME:-unknown}), render distance ${MCPE_RENDER_DISTANCE} blocks, VSync ${MCPE_VSYNC}, Ore UI density ${MCPE_UI_DENSITY_SCALE}"
   mcpe_report_set fps_cap "${MCPE_MAX_FPS} (version ${MCVER_NAME:-unknown}; chosen by ${FPS_CAP_SOURCE})"
 fi
+mcpe_frame_metrics_begin
+trap mcpe_frame_metrics_finish EXIT
 if command -v pm_platform_helper >/dev/null 2>&1; then
   if [ "$ABI" = armhf ]; then
     pm_platform_helper "$BIN32" || true
@@ -157,6 +177,15 @@ if command -v pm_platform_helper >/dev/null 2>&1; then
   fi
 fi
 if [ "$ABI" = armhf ]; then
+  exec bash "$GAMEDIR/run_bedrock32.sh"
+fi
+if [ "${MCPE_WINDOW_BACKEND:-eglut}" = sdl3 ]; then
+  [ -x "$GAMEDIR/bin-sdl3/mcpelauncher-client" ] || {
+    echo "ERROR: the experimental aarch64 SDL3 client is not installed."
+    exit 1
+  }
+  export MCPE_SDL_CLIENT_ABI=arm64
+  export MCPE_SDL_VIDEODRIVER="$(mcpe_video_driver "${MCPE_GRAPHICS_BACKEND_RESOLVED:-none}")" || exit 1
   exec bash "$GAMEDIR/run_bedrock32.sh"
 fi
 
@@ -169,6 +198,7 @@ if [ -n "${MCPE_MENU_HANDOFF_PID:-}" ]; then
 fi
 
 # --- Weston runtime (weston_pkg_0.2) — 64-bit EGLUT path only -----------------
+export GAMEWINDOW_INPUT_BACKEND="${GAMEWINDOW_INPUT_BACKEND:-sdl2}"
 # Resolved here (not in the entry script) so a 32-bit-only install never needs
 # it. weston_launch.sh requires WESTON_SQUASH.
 if [ -z "${WESTON_SQUASH:-}" ]; then
@@ -185,18 +215,13 @@ mcpe_report_set weston_runtime "$WESTON_SQUASH"
 # Backing SDL video driver for crusty, per display stack:
 #  - sway compositor (ROCKNIX): crusty nests under sway -> wayland
 #  - Allwinner fbdev+/dev/disp (Knulli H700): the blob's fbdev driver -> mali
-#  - otherwise: x11
-if [ -z "${SDL_DRIVER_OVERRIDE:-}" ]; then
-  if pidof sway >/dev/null 2>&1; then
-    SDL_DRIVER_OVERRIDE=wayland
-  elif [ -e /dev/disp ] ||
-       { [ "${MCPE_IS_MUOS:-0}" = 1 ] && { [ -e /dev/mali ] || [ -e /dev/mali0 ]; }; }; then
-    SDL_DRIVER_OVERRIDE=mali
-  else
-    SDL_DRIVER_OVERRIDE=x11
-  fi
-fi
+#  - real DRM without a compositor: kmsdrm; X11 requires an actual X session
+SDL_DRIVER_OVERRIDE="$(mcpe_video_driver "${MCPE_GRAPHICS_BACKEND_RESOLVED:-none}" "${SDL_DRIVER_OVERRIDE:-}")" || {
+  echo "ERROR: no supported graphics path was discovered. Run Self test and create a support bundle."
+  exit 1
+}
 export SDL_DRIVER_OVERRIDE
+mcpe_prepare_controls || { echo "ERROR: cannot prepare controller mappings."; exit 1; }
 
 # The Westonpack Crusty EGL shim requires an explicit context hand-off on
 # libmali/no-DRM devices. A versioned preload module records the SDL handles
@@ -257,7 +282,7 @@ done
 # gamepad whose GUID is not covered above (genmap.py replicates the backend's
 # button numbering). Users on untested devices get working default controls;
 # the generated line is logged so it can be contributed back.
-if command -v python3 >/dev/null 2>&1; then
+if [ "$GAMEWINDOW_INPUT_BACKEND" = legacy ] && command -v python3 >/dev/null 2>&1; then
   KNOWN_GUIDS="$(cut -d, -f1 "$GAMEPAD_DB" 2>/dev/null | tr '\n' ' ')"
   GENERATED="$(python3 "$GAMEDIR/genmap.py" $KNOWN_GUIDS 2>/dev/null)"
   if [ -n "$GENERATED" ]; then
@@ -341,12 +366,6 @@ TMO="${TMO:-0}"
 
 # Opt-in FPS measurement: MCPE_MEASURE_FPS=1 records a frame trace and prints
 # a summary on exit. No overhead unless enabled.
-FPS_TRACE=""
-if [ "${MCPE_MEASURE_FPS:-0}" = 1 ]; then
-  FPS_TRACE="$GAMEDIR/fps-trace-$(date +%H%M%S).csv"
-  export MCPE_FRAME_METRICS="$FPS_TRACE"
-fi
-
 echo "=== launching: version=$MCVER_OVERRIDE gfx=$GFX cores=$NCORES ==="
 # A breadcrumb left on `client-exec` means the client was started and never
 # came back: the shape of the RG35XX-H/Knulli hang in issue #2.
@@ -372,25 +391,6 @@ else
   GAME_STATUS=$?
 fi
 
-if [ -n "$FPS_TRACE" ] && [ -s "$FPS_TRACE" ]; then
-  echo "=== FPS SUMMARY ($FPS_TRACE) ==="
-  # ROCKNIX ships BusyBox awk, without gawk's array-sorting extension. Emit frame
-  # intervals first and let the platform's numeric sort order them before the
-  # portable summary pass.
-  awk -F, 'NR>1 && $3+0>2000000 {
-             d=$3-p; if(p>0 && d>0) print d; p=$3
-           }' "$FPS_TRACE" |
-    sort -n |
-    awk '{
-           n++; a[n]=$1; s+=$1;
-           if($1<=17240)c60++; if($1<=33333)c30++
-         }
-         END{
-           if(n<10){print "  not enough frames"; exit}
-           med=a[int(n/2)]; fps=1000000/med;
-           printf "  frames=%d  median=%.1fms (%.1f fps)  mean=%.1ffps\n", n, med/1000, fps, 1000000/(s/n);
-           printf "  %%>=58fps=%.0f%%  %%>=30fps=%.0f%%  p99frame=%.1fms\n", 100*c60/n, 100*c30/n, a[int(n*0.99)]/1000
-         }'
-fi
+mcpe_frame_metrics_finish
 
 exit "$GAME_STATUS"

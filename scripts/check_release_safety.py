@@ -23,6 +23,17 @@ FORBIDDEN_PATH_PATTERNS = [
     re.compile(r"(^|/|\\)profiles(/|\\)", re.IGNORECASE),
     re.compile(r"(^|/|\\)com\.mojang(/|\\)", re.IGNORECASE),
     re.compile(r"resource_packs[/\\]vanilla[/\\]", re.IGNORECASE),
+    re.compile(r"(^|/|\\)[^/\\]+\.jar$", re.IGNORECASE),
+    re.compile(r"(^|/|\\)[^/\\]+\.nbt$", re.IGNORECASE),
+    re.compile(r"(^|/|\\)resources[/\\]assets(/|\\)", re.IGNORECASE),
+    re.compile(r"(^|/|\\)resources[/\\]asset-index\.json$", re.IGNORECASE),
+    re.compile(
+        r"(^|/|\\)(facts|gameplay-facts|entity-models|block-behaviours|"
+        r"command-registries|creative-inventory|horizon-resources)\.json$",
+        re.IGNORECASE,
+    ),
+    re.compile(r"(^|/|\\)saves(/|\\)", re.IGNORECASE),
+    re.compile(r"(^|/|\\)\.horizon-cache(/|\\)", re.IGNORECASE),
 ]
 
 REQUIRED_DISCLAIMER = (
@@ -58,6 +69,14 @@ def check_zip(zip_path: pathlib.Path) -> list[str]:
         names = archive.namelist()
         errors.extend(check_paths(names, str(zip_path)))
         readme_name = next((name for name in names if name.rstrip("/") == "README.md"), None)
+        if readme_name is None and "Minecraft Bedrock.sh" in names:
+            # The official PortMaster builder moves README.md into the payload
+            # and names it after the port, rather than retaining a root README.
+            readme_name = next((name for name in names
+                if name == "minecraftbedrock/minecraftbedrock.md"), None)
+        if readme_name is None and "Horizon.sh" in names:
+            readme_name = next((name for name in names
+                if name in ("horizon/README.md", "horizon/horizon.md")), None)
         if not readme_name:
             errors.append(f"{zip_path}: missing README.md")
         else:

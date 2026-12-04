@@ -1,0 +1,160 @@
+{
+  "namespace": "pocket_containers",
+  "generic_label": {
+    "font_scale_factor": 2
+  },
+  "header_panel": {
+    "size": [
+      "50%",
+      "54px"
+    ]
+  },
+  "half_screen": {
+    "size": [
+      "50%",
+      "100%-54px"
+    ],
+    "offset": [
+      0,
+      54
+    ]
+  },
+  "handheld_container_item@common.pocket_ui_container_item": {
+    "size": [
+      56,
+      56
+    ],
+    "$cell_image_size": [
+      56,
+      56
+    ],
+    "$item_renderer_panel_size": [
+      56,
+      56
+    ],
+    "$item_renderer_size": [
+      48,
+      48
+    ],
+    "$durability_bar_size": [
+      36,
+      2
+    ],
+    "$durability_bar_offset": [
+      0,
+      16
+    ],
+    "$hh_classic_text_scale": 2
+  },
+  "storage_item@common.pocket_ui_container_item": {
+    "size": [
+      42,
+      42
+    ],
+    "$cell_image_size": [
+      42,
+      42
+    ],
+    "$item_renderer_panel_size": [
+      42,
+      42
+    ],
+    "$item_renderer_size": [
+      32,
+      32
+    ],
+    "$durability_bar_size": [
+      28,
+      2
+    ],
+    "$durability_bar_offset": [
+      0,
+      11
+    ],
+    "$hh_classic_text_scale": 2
+  },
+  "storage_well@pocket_containers.background_panel": {
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "color": [
+      0.77,
+      0.77,
+      0.77
+    ],
+    "layer": 0
+  },
+  "inventory_grid": {
+    "grid_item_template": "pocket_containers.handheld_container_item"
+  },
+  "inventory_panel": {
+    "size": [
+      276,
+      "100% - 12px"
+    ],
+    "offset": [
+      0,
+      0
+    ],
+    "anchor_from": "center",
+    "anchor_to": "center",
+    "controls": [
+      {
+        "well@pocket_containers.storage_well": {}
+      },
+      {
+        "inventory_grid@pocket_containers.handheld_storage_grid": {
+          "anchor_from": "top_middle",
+          "anchor_to": "top_middle",
+          "offset": [
+            0,
+            4
+          ],
+          "layer": 1
+        }
+      }
+    ]
+  },
+  "handheld_storage_grid@pocket_containers.inventory_grid": {
+    "size": [
+      252,
+      "default"
+    ],
+    "grid_item_template": "pocket_containers.storage_item"
+  },
+  "panel": {
+    "$hh_storage_card_size|default": [
+      "100% - 24px",
+      334
+    ],
+    "size": "$hh_storage_card_size",
+    "max_size": [
+      636,
+      "100%"
+    ]
+  },
+  "large_chest_panel": {
+    "$hh_storage_card_size": [
+      "100% - 24px",
+      460
+    ]
+  },
+  "header_area/x": {
+    "size": [
+      36,
+      36
+    ],
+    "offset": [
+      0,
+      2
+    ]
+  },
+  "header_panel/title_label": {
+    "max_size": [
+      "100% - 72px",
+      42
+    ],
+    "text_alignment": "center"
+  }
+}

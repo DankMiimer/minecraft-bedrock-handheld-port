@@ -118,7 +118,7 @@ def test_installer_and_runtime_portability_contracts():
     ):
         runtime = (ROOT / relative).read_text(encoding="utf-8")
         assert 'chmod 700 "$XDG_RUNTIME_DIR"' in runtime
-        assert "runtime-arm" in runtime
+        assert "runtime-" in runtime
 
     binary = ROOT / "portmaster/minecraftbedrock/minecraftbedrock/bin/mcpelauncher-client"
     buildinfo = ROOT / "portmaster/minecraftbedrock/minecraftbedrock/bin/mcpelauncher-client.buildinfo"
@@ -187,19 +187,18 @@ def test_launch_leaves_a_breadcrumb_that_survives_a_hang():
         "mcpe_stage probe",
         "mcpe_stage version",
         "mcpe_stage shutdown",
-        "mcpe_stage done",
     )]
     assert order == sorted(order), "stage markers are out of launch order"
     # The breadcrumb has to be armed before the first step that can hang.
     assert launcher.index("mcpe_stage_begin") < launcher.index("mcpe_migrate_shared_data")
     assert "MCPE_STAGE_PREV" in launcher
 
-    # `done` marks an orderly end, so it must appear once, immediately before
-    # the script exits. A `done` anywhere else would tell the next launch that
-    # a hang had been fine.
-    lines = launcher.splitlines()
+    # The Bedrock branch marks `done` only after its shutdown. Optional
+    # Horizon has its own completion path, covered by the launcher shell test.
+    lines = launcher[order[-2]:].splitlines()
     done_at = [i for i, line in enumerate(lines) if line.strip() == "mcpe_stage done"]
     assert len(done_at) == 1, done_at
+    assert lines.index("mcpe_stage shutdown") < done_at[0]
     assert "exit " in " ".join(lines[done_at[0] + 1:done_at[0] + 4])
 
     # A launch that never returns leaves the breadcrumb on client-exec.

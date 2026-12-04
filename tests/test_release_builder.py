@@ -148,6 +148,48 @@ with tempfile.TemporaryDirectory(prefix="release-test-") as tmpstr:
     notes = (mirrored / "RELEASE_NOTES.md").read_text(encoding="utf-8")
     assert "also published to the `testing` channel" in notes
 
+    # Horizon optional package staging & safety checks
+    hz_out = tmp / "hz-out"
+    for name in ("horizon-client", "horizon-ctl", "horizon-prepare", "fbdev-probe", "horizon-audit.so"):
+        fake_aarch64(artifacts / name)
+    subprocess.run([
+        sys.executable, str(ROOT / "scripts" / "build_releases.py"),
+        "--version", "9.9.9-test", "--out-dir", str(hz_out),
+        "--channel", "stable", "--mirror-channel", "testing",
+        "--rgds-client", str(artifacts / "client"),
+        "--standard-arm64-client", str(artifacts / "standard-arm64"),
+        "--standard-armhf-client", str(artifacts / "standard-armhf"),
+        "--bottomd", str(artifacts / "bottomd"),
+        "--bedrockmap", str(artifacts / "bedrockmap"),
+        "--context-bridge", str(artifacts / "context-bridge"),
+        "--horizon-client", str(artifacts / "horizon-client"),
+        "--horizon-ctl", str(artifacts / "horizon-ctl"),
+        "--horizon-prepare", str(artifacts / "horizon-prepare"),
+        "--fbdev-probe", str(artifacts / "fbdev-probe"),
+        "--horizon-audit", str(artifacts / "horizon-audit.so"),
+    ], check=True)
+    hz_zip = hz_out / "horizon-aarch64-v9.9.9-test.zip"
+    assert hz_zip.is_file()
+    assert (hz_out / "horizon-aarch64-v9.9.9-test.spdx.json").is_file()
+    with zipfile.ZipFile(hz_zip) as archive:
+        names = archive.namelist()
+        assert "ports/Horizon.sh" in names
+        assert "ports/horizon/bin/horizon-client" in names
+        assert "ports/horizon/h700-present/fbdev-probe" in names
+        assert "ports/horizon/h700-present/horizon-audit.so" in names
+        assert not any("resources/" in n or "saves/" in n or n.endswith(".jar") for n in names)
+    hz_index = json.loads((hz_out / "release-index.json").read_text(encoding="utf-8"))
+    assert {row["edition"] for row in hz_index["releases"]} == {
+        "minecraftbedrock.standard", "minecraftbedrock.rgds", "horizon.aarch64"
+    }
+    subprocess.run([
+        sys.executable, str(ROOT / "scripts" / "check_release_safety.py"),
+        "--zip", str(hz_out / "minecraftbedrock-standard-v9.9.9-test.zip"),
+        "--zip", str(hz_out / "minecraftbedrock-rgds-v9.9.9-test.zip"),
+        "--zip", str(hz_zip),
+    ], check=True)
+
+
 # The index the repository tracks is the published one: update_port.sh fetches
 # it from raw.githubusercontent.com/<repo>/main/release-index.json. A bad row
 # here breaks Update port on every device at once, so it is checked directly

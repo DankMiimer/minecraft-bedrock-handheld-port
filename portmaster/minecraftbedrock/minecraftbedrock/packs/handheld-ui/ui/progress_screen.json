@@ -1,0 +1,47 @@
+{
+  "namespace": "progress",
+
+  "world_convert_modal_progress_screen_content/world_modal_progress_panel": {
+    "size": [468, 174],
+    "$hh_world_load_text_scale": 2,
+    "$hh_world_load_title_offset": [0, -3],
+    "$hh_world_load_body_size": ["100% - 24px", 84],
+    "$hh_world_load_body_max_size": ["100% - 24px", 84],
+    "$hh_world_load_body_offset": [0, 22],
+    "$hh_world_load_body_anchor": "top_middle",
+    "$hh_world_load_bar_size": ["90%", 10],
+    "$hh_world_load_nub_size": ["100% - 10px", 10],
+    "$hh_world_load_animation_size": [128, 16]
+  },
+  "world_modal_progress_panel/base_content/progress_title_text": {
+    "$hh_world_load_text_scale|default": 1,
+    "$hh_world_load_title_offset|default": [0, 3],
+    "font_scale_factor": "$hh_world_load_text_scale",
+    "offset": "$hh_world_load_title_offset"
+  },
+  "world_modal_progress_panel/base_content/progress_bar_text": {
+    "$hh_world_load_text_scale|default": 1,
+    "$hh_world_load_body_size|default": ["default", 40],
+    "$hh_world_load_body_max_size|default": ["100% - 8px", 40],
+    "$hh_world_load_body_offset|default": [0, -3],
+    "$hh_world_load_body_anchor|default": "center",
+    "font_scale_factor": "$hh_world_load_text_scale",
+    "size": "$hh_world_load_body_size",
+    "max_size": "$hh_world_load_body_max_size",
+    "offset": "$hh_world_load_body_offset",
+    "anchor_from": "$hh_world_load_body_anchor",
+    "anchor_to": "$hh_world_load_body_anchor"
+  },
+  "fancy_progress_loading_bars": {
+    "$hh_world_load_bar_size|default": ["90%", 5],
+    "size": "$hh_world_load_bar_size"
+  },
+  "fancy_progress_loading_bars/progress_bar_nub": {
+    "$hh_world_load_nub_size|default": ["100% - 10px", 5],
+    "size": "$hh_world_load_nub_size"
+  },
+  "world_modal_progress_panel/inside_content/loading_bar_panel/progress_loading_bars": {
+    "$hh_world_load_animation_size|default": [64, 8],
+    "size": "$hh_world_load_animation_size"
+  }
+}

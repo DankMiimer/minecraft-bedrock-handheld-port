@@ -599,7 +599,116 @@
     ]
   },
   "inventory_screen_pocket_base": {
-    "$hh_inventory_scale": 2
+    "$hh_item_renderer_size": [
+      32,
+      32
+    ],
+    "$hh_icon_image_size": [
+      34,
+      34
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_size": [
+      "100% - 24px",
+      "100% - 24px"
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_vertical_padding_1_size": [
+      0,
+      4
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_creative_label_and_filter_toggle_holder_size": [
+      "100% + 2px",
+      20
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_creative_label_and_filter_toggle_holder_padding_1_size": [
+      6,
+      0
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_creative_label_and_filter_toggle_holder_padding_2_size": [
+      4,
+      0
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_creative_label_and_filter_toggle_holder_filter_toggle_holder_filter_toggle_offset": [
+      2,
+      -2
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_vertical_padding_2_size": [
+      0,
+      2
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_size": [
+      "100% + 2px",
+      32
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_text_edit_box_label_size": [
+      "default",
+      20
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_text_edit_box_label_offset": [
+      20,
+      0
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_text_clear_button_size": [
+      30,
+      30
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_text_clear_button_offset": [
+      4,
+      0
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_magnifying_glass_size": [
+      16,
+      16
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_magnifying_glass_offset": [
+      0,
+      -1.0
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_padding_1_size": [
+      2,
+      0
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_filter_toggle_holder_filter_toggle_offset": [
+      2,
+      0
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_vertical_padding_3_size": [
+      0,
+      4
+    ],
+    "$hh_crafting_label_font_scale_factor": 2,
+    "$hh_item_overlay_image_size": [
+      14,
+      14
+    ],
+    "$hh_item_overlay_image_offset": [
+      -2,
+      -2
+    ],
+    "$hh_inventory_container_item_container_item_lock_overlay_offset": [
+      2,
+      2
+    ],
+    "$hh_grid_item_for_recipe_book_scrolling_grid_item_size": [
+      36,
+      36
+    ],
+    "$hh_scroll_grid_panel_size": [
+      "100%",
+      "100%c + 4px"
+    ],
+    "$hh_creative_label_size": [
+      "100%",
+      20
+    ],
+    "$hh_creative_label_font_scale_factor": 2,
+    "$hh_filter_toggle_size": [
+      58,
+      34
+    ],
+    "$hh_help_button_size": [
+      30,
+      30
+    ]
   },
   "right_tab_navigation_panel_pocket/content/close/close_button": {
     "size": [

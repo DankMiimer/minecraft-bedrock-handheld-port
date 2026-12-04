@@ -69,7 +69,11 @@ mcpe_failsafe_apply_minimal() {
   # script's own default, and stop handing the Crusty shim an explicit EGL
   # context. Both are the fallbacks run_bedrock.sh documents for devices whose
   # libmali/DRM behaviour does not match the probe.
-  export SDL_DRIVER_OVERRIDE=x11
+  if [ "${MCPE_GRAPHICS_BACKEND_RESOLVED:-}" = kmsdrm ]; then
+    export SDL_DRIVER_OVERRIDE=kmsdrm
+  else
+    export SDL_DRIVER_OVERRIDE=x11
+  fi
   export GAMEWINDOW_EGLUT_CRUSTY_CONTEXT=0
   # Audio off. On muOS the device is held exclusively by PipeWire and on dArkOS
   # the PipeWire client config is missing entirely, so a failing audio open is
@@ -103,7 +107,7 @@ mcpe_failsafe_describe() {
 mcpe_failsafe_record() { # exit_status duration_seconds
   local status="$1" duration="$2" env_output
   env_output="$(python3 "$GAMEDIR/failsafe_state.py" record "$GAMEDIR" \
-    "$(mcpe_failsafe_key)" "${MCPE_FAILSAFE_RUNG:-0}" "$status" "$duration" \
+    "${MCPE_FAILSAFE_KEY:-$(mcpe_failsafe_key)}" "${MCPE_FAILSAFE_RUNG:-0}" "$status" "$duration" \
     "${MCPE_FAILSAFE_STARTUP_SECONDS:-120}" 2>&1)" || {
     echo "Failsafe state could not be updated: $env_output"
     return 0

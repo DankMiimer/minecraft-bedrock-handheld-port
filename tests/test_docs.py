@@ -29,6 +29,8 @@ for asset in (
     f"minecraftbedrock-source-v{VERSION}.zip",
     f"minecraftbedrock-standard-v{VERSION}.spdx.json",
     f"minecraftbedrock-rgds-v{VERSION}.spdx.json",
+    f"horizon-aarch64-v{VERSION}.zip",
+    f"horizon-aarch64-v{VERSION}.spdx.json",
     f"mcbedrock-get-windows-v{VERSION}.zip",
     "RELEASE_NOTES.md",
     "SHA256SUMS.txt",

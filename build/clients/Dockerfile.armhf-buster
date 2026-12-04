@@ -16,6 +16,7 @@ RUN printf '%s\n' \
     apt-get -o Acquire::Check-Valid-Until=false update && \
     apt-get install -y --no-install-recommends \
       ca-certificates clang curl file git lld make patch pkg-config protobuf-compiler python3 \
+      autoconf automake libtool libexpat1-dev libexpat1-dev:armhf libffi-dev:armhf \
       libwayland-bin wayland-protocols \
       binutils-arm-linux-gnueabihf g++-arm-linux-gnueabihf \
       libssl-dev:armhf libpng-dev:armhf zlib1g-dev:armhf libx11-dev:armhf \
@@ -34,11 +35,43 @@ RUN printf '%s\n' \
     tar -xzf /tmp/cmake.tar.gz --strip-components=1 -C /opt/cmake && \
     rm -f /tmp/cmake.tar.gz
 
+# SDL3 requires Wayland >=1.18; Buster's 1.16 silently disables that driver.
+# Build a pinned SDK on the old libc so the client retains its libc floor.
+# These SDK libraries are not copied into the port; target GPU/Wayland libraries
+# remain firmware-owned. Keep the native scanner ahead of the cross-built one.
+ENV PATH=/opt/wayland-host/bin:/opt/cmake/bin:$PATH
+RUN git clone https://gitlab.freedesktop.org/wayland/wayland.git /work/wayland-sdk && \
+    cd /work/wayland-sdk && \
+    git checkout --detach eb1339edd398b9f5328816931e585db4229aa132 && \
+    NOCONFIGURE=1 ./autogen.sh && \
+    mkdir native cross && \
+    cd native && ../configure --prefix=/opt/wayland-host --disable-libraries \
+      --disable-documentation --disable-dtd-validation && \
+    make -j2 && make install && \
+    cd ../cross && \
+    CC=arm-linux-gnueabihf-gcc PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig \
+      ../configure --host=arm-linux-gnueabihf --prefix=/usr \
+      --libdir=/usr/lib/arm-linux-gnueabihf --with-host-scanner \
+      --disable-documentation --disable-dtd-validation && \
+    make -j2 && make install && \
+    sed -i 's#^wayland_scanner=.*#wayland_scanner=/opt/wayland-host/bin/wayland-scanner#' \
+      /usr/lib/arm-linux-gnueabihf/pkgconfig/wayland-scanner.pc
+
 FROM deps AS build
 COPY source_release /patches
+COPY build/clients/Dockerfile build/clients/Dockerfile.armhf-buster build/clients/build-in-container.sh /recipes/
 COPY bottomscreen/telemetry /telemetry
 COPY build/clients/build-in-container.sh /usr/local/bin/build-client
 RUN chmod 0755 /usr/local/bin/build-client && build-client armhf standard
+# Current CFWs may provide OpenSSL 3 only. These distinct SONAMEs are the two
+# non-core dependencies missing on the physical Aurknix reference; never copy
+# libc, libstdc++, SDL2 or graphics drivers from the build image.
+RUN mkdir -p /out/mcpelauncher-client.armhf.standard.deps && \
+    cp -L /usr/lib/arm-linux-gnueabihf/libssl.so.1.1 \
+      /usr/lib/arm-linux-gnueabihf/libcrypto.so.1.1 /out/mcpelauncher-client.armhf.standard.deps/ && \
+    cp /usr/share/doc/libssl1.1/copyright \
+      /out/mcpelauncher-client.armhf.standard.deps/LICENSE.OpenSSL-1.1.txt && \
+    dpkg-query -W libssl1.1:armhf > /out/mcpelauncher-client.armhf.standard.deps/packages.txt
 
 FROM scratch AS export
 COPY --from=build /out/ /

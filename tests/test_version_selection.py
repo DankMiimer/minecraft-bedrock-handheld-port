@@ -58,6 +58,14 @@ def main() -> None:
         assert "MCPE_RECOMMENDATION=not_recommended" in result.stdout
         assert "MCPE_RENDERER_PROFILE=unclassified_reupload" in result.stdout
 
+        # Only the registered original ARM64 fingerprint outranks the legacy
+        # fallback. A version-name-only reupload must remain excluded.
+        metadata_path = root / "versions/1.21.51.01-972105101-arm64/version.json"
+        metadata = json.loads(metadata_path.read_text())
+        metadata["game_library_sha256"] = "45382be72491ec2cbe5dd4d1262989ad894b8fc611e5cbc16141d04171510927"
+        metadata_path.write_text(json.dumps(metadata), encoding="utf-8")
+        assert select(root) == "1.21.51.01-972105101-arm64"
+
     with tempfile.TemporaryDirectory() as temporary:
         root = Path(temporary)
         make_version(root, "legacy-1.20.15", None)

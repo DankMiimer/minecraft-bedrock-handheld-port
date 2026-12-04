@@ -1,6 +1,39 @@
 # Changelog
 
-## Unreleased
+## v2.1.0
+
+Unified **Bedrock + Horizon (Rust Edition)** handheld release, atomic updater
+recovery, SDL2 semantic controller input, and expanded 720x480 Handheld UI.
+
+### Horizon (Rust Edition) integration & H700 FPS tuning
+
+- Added optional `horizon.aarch64` engine packaging (`horizon-aarch64-v2.1.0.zip`)
+  alongside the lightweight (`<= 13 MiB`) standard launcher, installable and
+  updatable directly from the menu (`update_port.sh` + `update_transaction.py`)
+  while preserving `resources/`, `saves/`, `resourcepacks/`, `.horizon-cache/`,
+  and user configs across updates and interrupted-update recovery.
+- Unified Knulli (RG34XX-SP), ROCKNIX/Sway (RG DS), and muOS (H700) launch
+  handling into `portmaster/horizon/Horizon.sh` using PortMaster discovery and
+  exit restoration of CPU/GPU/IRQ/VM knobs.
+- Built `horizon-client` with the Mali-G31 GLES `reserve_terrain` fix (`1 << 20`
+  initial vertices instead of `1 << 18`, eliminating 204 ms buffer-growth stalls)
+  plus `h700-present` (`fbdev-probe` 4-page async framebuffer presenter and
+  1.32 GHz CPU budget, built from MIT-licensed `source_release/h700-present/`).
+- Extended `scripts/check_release_safety.py` and `scripts/build_releases.py` to
+  forbid Java `.jar`/`.nbt` files, Horizon `resources/assets/`, `asset-index.json`,
+  extracted gameplay JSONs, `saves/`, and `.horizon-cache/` from git and zips.
+
+### Bedrock launcher, UI & compatibility
+
+- Added atomic transaction/rollback recovery (`update_transaction.py`) fixing
+  edition config loss on interrupted `update_port.sh` swaps.
+- Added SDL2 semantic input to EGLUT (`GAMEWINDOW_INPUT_BACKEND=sdl2`) so
+  PortMaster's effective multiline `SDL_GAMECONTROLLERCONFIG` drives both the
+  menu and game, plus `/sys/class/input/event*/device/name` fallback for
+  controller discovery and KMSDRM rung-2 failsafe preservation.
+- Added the expanded opt-in Handheld UI pack for hash-pinned `1.21.51.01`
+  arm64 (menus, Pocket/Classic crafting & inventory, chests, furnace, trading,
+  chat, and settings), off by default.
 
 - Added an opt-in Handheld UI resource pack for the tested 1.21.51.01 arm64
   build, off by default and gated on that exact version, ABI and native-library

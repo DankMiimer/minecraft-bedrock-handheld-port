@@ -1,0 +1,167 @@
+{
+  "namespace": "trade2_pocket",
+  "arrow_right_image": {
+    "size": [
+      48,
+      38
+    ]
+  },
+  "trade_slots_panel/item_slots_stack_panel": {
+    "max_size": [
+      208,
+      "100%cm"
+    ]
+  },
+  "trade_and_help_buttons": {
+    "size": [
+      "100%",
+      52
+    ]
+  },
+  "trade_and_help_buttons/how_to_play_button_holder": {
+    "size": [
+      "100%c - 2px",
+      "100%"
+    ]
+  },
+  "trade_and_help_buttons/how_to_play_button_holder/how_to_play_button": {
+    "size": [
+      48,
+      "100%"
+    ],
+    "$button_text_max_size": [
+      "100%",
+      32
+    ],
+    "$button_font_size": "normal"
+  },
+  "name_and_trade_slots_stack_panel/padding_1": {
+    "size": [
+      0,
+      16
+    ]
+  },
+  "name_and_trade_slots_stack_panel/padding_2": {
+    "size": [
+      0,
+      8
+    ]
+  },
+  "name_and_trade_slots_stack_panel/exp_progress_bar_holder/exp_progress_bar": {
+    "size": [
+      "100% - 32px",
+      10
+    ]
+  },
+  "name_and_trade_slots_stack_panel/padding_3": {
+    "size": [
+      0,
+      16
+    ]
+  },
+  "name_and_trade_slots_stack_panel/padding_4": {
+    "size": [
+      0,
+      4
+    ]
+  },
+  "arrow_holder": {
+    "size": [
+      48,
+      0
+    ]
+  },
+  "arrow_holder/cross_out_image": {
+    "size": [
+      44,
+      44
+    ]
+  },
+  "arrow_holder/lock_image": {
+    "size": [
+      32,
+      32
+    ]
+  },
+  "toggle_content/trade_item_holder": {
+    "size": [
+      76,
+      "100%cm"
+    ]
+  },
+  "toggle_content/trade_item_holder/padding_middle": {
+    "size": [
+      4,
+      0
+    ]
+  },
+  "toggle_content/padding_2": {
+    "max_size": [
+      4,
+      0
+    ]
+  },
+  "toggle_content/padding_3": {
+    "max_size": [
+      4,
+      0
+    ]
+  },
+  "left_panel/content/trade_scroll_panel": {
+    "$toggle_size": [
+      "100%",
+      48
+    ],
+    "$item_renderer_size": [
+      32,
+      32
+    ]
+  },
+  "handheld_inventory_item@pocket_containers.handheld_container_item": {
+    "$hh_classic_text_scale": 2
+  },
+  "handheld_inventory_grid@common.pocket_container_grid": {
+    "$grid_item_template": "trade2_pocket.handheld_inventory_item"
+  },
+  "inventory_scroll_panel": {
+    "$scrolling_content": "trade2_pocket.handheld_inventory_grid"
+  },
+  "handheld_hotbar_item@common.pocket_ui_container_item": {
+    "size": [
+      40,
+      40
+    ],
+    "$cell_image_size": [
+      40,
+      40
+    ],
+    "$item_renderer_panel_size": [
+      40,
+      40
+    ],
+    "$item_renderer_size": [
+      32,
+      32
+    ],
+    "$durability_bar_size": [
+      28,
+      2
+    ],
+    "$durability_bar_offset": [
+      0,
+      10
+    ],
+    "$hh_classic_text_scale": 2
+  },
+  "pocket_hotbar_and_content_panels": {
+    "$hh_pocket_hotbar_panel_size": [
+      368,
+      48
+    ],
+    "$hh_pocket_hotbar_grid_size": [
+      360,
+      40
+    ],
+    "$hh_pocket_hotbar_grid_item": "trade2_pocket.handheld_hotbar_item"
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "namespace": "popup_dialog",
+
+  "handheld_text_well": {
+    "type": "image",
+    "texture": "textures/ui/White",
+    "color": [1, 1, 1],
+    "layer": 1,
+    "controls": [
+      {
+        "shade": {
+          "type": "image",
+          "texture": "textures/ui/White",
+          "color": [0.2235, 0.2235, 0.2235],
+          "size": ["100% - 1px", "100% - 1px"],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "layer": 1
+        }
+      },
+      {
+        "fill": {
+          "type": "image",
+          "texture": "textures/ui/control",
+          "size": ["100% - 2px", "100% - 2px"],
+          "offset": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "layer": 2
+        }
+      }
+    ]
+  },
+
+  "handheld_modal_left_button@popup_dialog.modal_left_button": {
+    "$button_font_scale_factor": 2,
+    "$button_text_max_size": ["100%", 20]
+  },
+  "handheld_modal_middle_button@popup_dialog.modal_middle_button": {
+    "$button_font_scale_factor": 2,
+    "$button_text_max_size": ["100%", 20]
+  },
+  "handheld_modal_rightcancel_button@popup_dialog.modal_rightcancel_button": {
+    "$button_font_scale_factor": 2,
+    "$button_text_max_size": ["100%", 20]
+  },
+
+  "handheld_three_buttons_panel": {
+    "type": "panel",
+    "anchor_to": "bottom_middle",
+    "anchor_from": "bottom_middle",
+    "size": ["100%-28px", 180],
+    "offset": [0, -14],
+    "controls": [
+      { "left@popup_dialog.handheld_modal_left_button": { "size": ["100%", "33% - 2px"] } },
+      { "middle@popup_dialog.handheld_modal_middle_button": { "size": ["100%", "33% - 2px"] } },
+      { "right@popup_dialog.handheld_modal_rightcancel_button": { "size": ["100%", "33% - 2px"] } }
+    ]
+  },
+  "handheld_two_buttons_panel": {
+    "type": "panel",
+    "anchor_to": "bottom_middle",
+    "anchor_from": "bottom_middle",
+    "size": ["100%-28px", 128],
+    "offset": [0, -14],
+    "controls": [
+      { "left@popup_dialog.handheld_modal_left_button": { "size": ["100%", "50%-2px"] } },
+      { "right@popup_dialog.handheld_modal_rightcancel_button": { "size": ["100%", "50%-2px"] } }
+    ]
+  },
+  "handheld_single_button_panel": {
+    "type": "panel",
+    "anchor_to": "bottom_middle",
+    "anchor_from": "bottom_middle",
+    "size": ["100%-28px", 60],
+    "offset": [0, -14],
+    "controls": [
+      { "left@popup_dialog.handheld_modal_middle_button": { "size": ["100%", "100%"] } }
+    ]
+  },
+
+  "modal_dialog_with_buttons": {
+    "controls": [
+      {
+        "background_with_buttons@common.common_panel": {
+          "$dialog_background": "$dialog_background_override",
+          "$fill_alpha": 1
+        }
+      },
+      {
+        "title@popup_dialog.modal_title_text": {
+          "$title_text_offset": [18, 15],
+          "size": ["90%", 20],
+          "font_scale_factor": 2
+        }
+      },
+      {
+        "text_well@popup_dialog.handheld_text_well": {
+          "anchor_from": "top_middle",
+          "anchor_to": "top_middle",
+          "offset": [0, 46],
+          "size": "$modal_panel_label_size"
+        }
+      },
+      {
+        "text@popup_dialog.modal_label_panel": {
+          "anchor_from": "top_middle",
+          "anchor_to": "top_middle",
+          "offset": [0, 46],
+          "size": "$modal_panel_label_size",
+          "layer": 3
+        }
+      },
+      {
+        "button_panel@$button_panel": {}
+      }
+    ]
+  },
+
+  "modal_dialog_popup": {
+    "variables": [
+      {
+        "requires": "$three_buttons_visible",
+        "$modal_screen_size": [428, 380],
+        "$dialog_background_override": "dialog_background_opaque",
+        "$button_panel": "popup_dialog.handheld_three_buttons_panel",
+        "$modal_panel_label_size": ["100% - 32px", "100% - 248px"]
+      },
+      {
+        "requires": "$destructive_three_buttons_visible",
+        "$modal_screen_size": [428, 380],
+        "$dialog_background_override": "dialog_background_opaque",
+        "$button_panel": "popup_dialog.handheld_three_buttons_panel",
+        "$modal_panel_label_size": ["100% - 32px", "100% - 248px"]
+      },
+      {
+        "requires": "$two_buttons_visible",
+        "$modal_screen_size": [428, 350],
+        "$dialog_background_override": "dialog_background_opaque",
+        "$button_panel": "popup_dialog.handheld_two_buttons_panel",
+        "$modal_panel_label_size": ["100% - 32px", "100% - 192px"]
+      },
+      {
+        "requires": "$destructive_two_buttons_visible",
+        "$modal_screen_size": [428, 350],
+        "$dialog_background_override": "dialog_background_opaque",
+        "$button_panel": "popup_dialog.handheld_two_buttons_panel",
+        "$modal_panel_label_size": ["100% - 32px", "100% - 192px"]
+      },
+      {
+        "requires": "$single_button_visible",
+        "$modal_screen_size": [428, 260],
+        "$dialog_background_override": "dialog_background_opaque",
+        "$button_panel": "popup_dialog.handheld_single_button_panel",
+        "$modal_panel_label_size": ["100% - 32px", "100% - 124px"]
+      },
+      {
+        "requires": "$no_buttons_visible",
+        "$modal_screen_size": [428, 200],
+        "$dialog_background_override": "dialog_background_opaque",
+        "$button_panel": "common.empty_panel",
+        "$modal_panel_label_size": ["100% - 32px", "100% - 56px"]
+      }
+    ]
+  },
+
+  "modal_label_text/padding": { "size": [0, 4] },
+  "modal_label_text/text": { "font_scale_factor": 2 },
+  "modal_label_panel": { "$scroll_size": [10, "100% - 8px"] }
+}

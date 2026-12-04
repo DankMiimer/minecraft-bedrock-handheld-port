@@ -4,8 +4,11 @@ This archive installs an unofficial PortMaster launcher for a legally owned
 Android copy of Minecraft Bedrock. It runs the native ARM game library through
 the open-source minecraft-linux launcher.
 
-This is the first stable 2.x release. The R36S/armhf physical acceptance
-matrix remains pending, and the RGDS second-screen companion is experimental.
+This checkout contains an unpublished compatibility candidate. Isolated trials
+reach the launcher and game on RG34XX-SP, RGDS and an Aurknix R36S clone.
+Performance work and the complete R36S/armhf physical acceptance matrix remain
+pending. The RGDS second-screen companion is experimental; the standard edition
+can use its primary screen without that companion.
 
 Firmware scope: Knulli, muOS and ROCKNIX each have a physical reference device.
 The ArkOS family (ArkOS, dArkOS, DarkOS RE) does not, and is not supported by
@@ -58,13 +61,13 @@ mixed set does not overwrite an existing install.
 | Most 64-bit handhelds, H700 devices, and RGDS | **64-bit** (`arm64-v8a`) |
 | 32-bit R36S/RK3326-class firmware | **32-bit** (`armeabi-v7a`) |
 
-Pick **1.16.221.01**. Its menus and text are the right size on a small screen
-and it runs the most smoothly of anything tested. The original **1.21.51.01**
-also works and is newer, but its menus are much smaller.
+For ARM64, use the original **1.21.51.01** build and enable **Handheld UI** in
+Settings for readable menus. For ARMHF, use **1.16.221.01**. The launcher checks
+the actual game-library fingerprint; repackaged files with the same version
+label can differ.
 
-Avoid 1.18.30 and newer: those use RenderDragon, a graphics engine handhelds
-are far too slow for, and they stutter badly. Versions 1.26 and newer will not
-run at all.
+Other RenderDragon builds remain version-specific experiments. Versions 1.26
+and newer are unsupported.
 
 Windows arm64 users can download their own Google Play purchase with:
 
@@ -79,13 +82,16 @@ https://github.com/DankMiimer/minecraft-bedrock-handheld-port/blob/main/GETTING-
 ## Launcher menu
 
 - **Play** starts the selected installed version.
+- **Minecraft Rust Edition** opens a ready Horizon installation from the standard ARM64 launcher.
 - **Versions** selects or removes game versions without deleting worlds.
 - **Get APK from Google Play** optionally downloads and installs an owned copy
   on the RG34XXSP/Knulli prototype.
 - **Install APK** installs one validated full APK, APK bundle, or split set.
 - **Settings** controls FPS, render distance, ABI, UI scale, VSync, and tuning.
 - **Backup** saves and restores profiles, worlds, and launcher settings.
-- **Update port** updates only this edition while preserving shared data.
+- **Update port** checks the package and preserves edition settings and shared data.
+  After an interrupted activation, reopening the launcher restores the previous
+  installation or finishes retaining its rollback copy if activation had committed.
 - **Support bundle** creates a local redacted diagnostic archive.
 - **Controller test** records local input detection for device reports.
 
@@ -96,6 +102,21 @@ to opt out of the remaining visual preset.
 
 Controls: D-pad navigates, **A** selects, **B** returns, **X** deletes, and
 Left/Right changes settings.
+
+### Horizon (Rust Edition)
+
+Install the optional `horizon-aarch64` package directly from the launcher's
+**Install Horizon (Rust Edition)** item over Wi-Fi, or extract
+`horizon-aarch64-v2.1.0.zip` into your storage root so `Horizon.sh` and
+`horizon/` sit beside `minecraftbedrock/`. Prepare the assets from your own
+Java Edition 26.3 installation (`horizon-prepare` or `Install_Assets`) into
+`ports/horizon/resources/`. **No game files are included.** Once prepared,
+**Minecraft Rust Edition** launches Horizon directly from the unified menu
+(even with no Bedrock APK installed). [Horizon installation guide](https://playhorizon.dev/docs/install) · [H700 handheld build](https://github.com/gamecorner-033/horizon-muos).
+
+Horizon uses its own worlds, settings, and runtime. Manage its installation
+and backups through Horizon's folder. The Knulli RG34XX-SP is the reference
+for the handheld build used during integration.
 
 ## Editions and shared data
 

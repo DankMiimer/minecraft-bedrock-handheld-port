@@ -5,6 +5,128 @@ Compatibility claims follow the generated registry in
 or **Unsupported**. A successful smoke test does not become Validated until the
 complete physical acceptance matrix has passed.
 
+## Unpublished compatibility candidate, 2026-10-30
+
+The current branch has isolated frontend trials on RG34XX-SP/KNULLI 42,
+RGDS/ROCKNIX 20261001 and a 512 MB R36S clone/Aurknix (identifying as ROCKNIX
+20260622). The user confirms launcher/game, controls and sound on these trials.
+RGDS's existing camera panning remains uneven; its experimental SDL3 comparison
+felt more stuttery, so standard ARM64 retains EGLUT with SDL2 semantic input.
+R36S reports low FPS without stutters; performance remains under investigation.
+Its successful trial uses Bookworm ARMHF; the repaired Buster/Wayland rebuild
+has passed dependency resolution and awaits frontend/gameplay confirmation.
+
+These are partial acceptance results, separate from the historical release
+evidence below. Exact artifacts, trial isolation, remaining control/text-entry
+gates and subsequent timing results are recorded in the
+[implementation note](docs/PORTMASTER-COMPATIBILITY-IMPLEMENTATION.md).
+
+### Port updater recovery, 2026-12-01
+
+`tests/test_update.sh` verifies a successful upgrade, wrong-edition rejection,
+partial settings-copy and entrypoint-write failures, interrupted activation,
+rollback finalization, updater locking and retry after an interrupted first
+RGDS installation. The settings-copy test supplies package defaults and
+simulates a failed merge. The previous settings, launcher and rollback survive.
+
+The same fixture ran on the RG34XX-SP's ext4 storage. A separate disposable
+exFAT image on the handheld verified successful activation and reattachment
+of shared-data bind mounts. Interruption after replacing an entrypoint on
+ext4 restored the previous regular file with its mode and the previous
+symlink in separate trials. These were process interruptions. A physical
+power-loss test is pending. Recovery applies when the update starts with the
+recovery-aware updater.
+
+### Standard candidate 2.1.0-compat.4, 2026-12-01
+
+The ARM64 EGLUT and Buster ARMHF SDL3 binaries and every recorded source input
+matched the binaries' manifests. `readelf` verified the ABI ceilings, and the
+ARM64 Crusty context bridge was rebuilt. The pinned PortMaster builder passed
+validation with its existing warnings about helper shell files. Two independent
+PortMaster builds produced identical ZIPs. The installer, manual archive and
+source bundle passed the release content checks.
+
+On the RG34XX-SP/Knulli, the device's PortMaster installer extracted the exact
+installer ZIP into an isolated ports directory. A temporary EmulationStation
+Ports entry launched the candidate. The clean menu drew its first frame after
+4.02 seconds and detected the existing Horizon installation. The trial closed
+the menu and returned to EmulationStation.
+
+On the same Ports entry, virtual keyboard input selected **Update port** and
+confirmed it in the actual launcher. The published v2.0.1 and an older-labelled
+fixture using the recovery-aware updater both upgraded to the checksum-verified
+candidate through a local release index. Both retained the disposable settings
+file and shared profile marker. Another run exited the updater immediately
+after it moved the active payload to the pending directory. Reopening the Ports
+entry restored the previous payload, retained settings and shared data, and
+returned to EmulationStation.
+
+Both reference ARM64 builds, 1.16.221.01 and the original 1.21.51.01, reached a
+first rendered frame on Mali-G31 through **Play** on that Ports entry. The test
+checked both native-library fingerprints, mounted the extracted versions
+read-only and used separate writable profiles. It intentionally stopped both
+sessions at 30 seconds and confirmed frontend return. The isolated paths caused
+a read-only metadata refresh warning and exceeded the file-import socket path
+limit. The frame traces cover startup and include long stalls, especially on
+1.21.51.01. Gameplay, physical controls, normal in-game exit and ARMHF gameplay
+still need acceptance runs. The QA entry and its storage were removed afterward.
+
+### Handheld UI 0.2.0, 2026-12-01
+
+The second Handheld UI pass ran on the RG34XX-SP/Knulli against the
+`2.1.0-compat.4` candidate in an isolated QA directory: hash-checked
+`1.21.51.01` mounted read-only, disposable profile, EmulationStation stopped
+during injected input and restarted afterward, regular install untouched.
+World list, saved-world rows, common and online-play dialogs, chat, Pocket
+tooltips, settings, pause sidebar, Pocket chest and furnace, and the
+experimental 1.5 surface scale with its HUD-only variant were captured before
+and after with gamepad focus. Results, measurements and open items are in
+[UI-SCALING.md](docs/UI-SCALING.md#second-handheld-ui-pass-2026-12-01-on-device-not-yet-released).
+
+The follow-up used the same client and display with a fresh disposable profile.
+Classic survival inventory restored the stock grid and recipe control sizes,
+with D-pad focus able to enter the crafting grid. The saved-world row received
+focus in the widened Classic world list. Pocket retained the enlarged grid and
+controls. The client logged the KNULLI-aligned fallback face-button roles, and
+injected inputs exercised all four roles on the handheld. See the
+[follow-up and capture paths](docs/UI-SCALING.md#classic-inventory-and-title-controls-follow-up-2026-12-01).
+`tests/test_handheld_ui.py` covers the surface variant overlay and its
+reversal, unmeasured scales and removal of files a newer pack no longer ships.
+
+### Release v2.1.0 verification, 2026-12-04
+
+Reproducible release archives were built across two independent passes
+(`--channel stable --mirror-channel testing`) with identical SHA-256 digests and
+verified by `scripts/check_release_safety.py --zip` across all five ZIPs
+(`minecraftbedrock-standard-v2.1.0.zip`, `minecraftbedrock-rgds-v2.1.0.zip`,
+`horizon-aarch64-v2.1.0.zip`, `minecraftbedrock-source-v2.1.0.zip`, and
+`mcbedrock-get-windows-v2.1.0.zip`). All host-side tests (`tests/run_all.sh`
+and `tools/mcbedrock-get/tests`) and `scripts/check_client_requirements.py`
+passed on Linux x86_64/WSL and Docker Bookworm/Buster builders.
+
+Extracted release archives were tested in isolated `.qa-v210` directories
+(preserving existing user saves and profiles, stopping and restoring the
+frontend cleanly before and after GPU tests):
+
+- **RG34XX-SP (Knulli Scarab / Batocera 42, H700, 720x480):** `selftest.sh`
+  passed (`18 ok, 2 warnings, 0 failures`); LOVE 11.5 menu rendered (`menu
+  first frame` 3368 ms); `Horizon.sh` initialized Mali-G31 OpenGL ES 3.2 via
+  `h700-present` (`720x480 Bgra8Unorm`, 4 fbdev buffers, 1301 block textures,
+  restored virtual fbdev); `1.16.221.01` launched via `weston_pkg_0.2` /
+  `crusty_x11egl` and recorded 251 rendered frames in `MCPE_FRAME_METRICS`.
+- **RG DS (ROCKNIX 20261001, RK3566, 640x480 Sway):** `selftest.sh` passed
+  (`19 ok, 2 warnings, 0 failures`, before launcher symlink creation); `ldd`
+  resolved all `bottomd`, `bedrockmap`, and `mcpelauncher-client` symbols; LOVE
+  menu rendered (`menu first frame` 5306 ms); `Horizon.sh` initialized Mali-G52
+  OpenGL ES 3.2 (`640x480 Bgra8Unorm`); `1.16.221.01` + `bottomd`
+  (`independent_companion=1`, `wl_shm 640x480`, `screenflip top=DSI-2
+  bottom=DSI-1`) started and rendered frame 0 within the 20s smoke window.
+
+Pending hardware acceptance on this tag: extended interactive gameplay, audio
+and controller listening, 32-bit `armhf` device run, and live muOS / dArkOS /
+AmberELEC device launches.
+
+
 ## Per-CFW conformance
 
 `docs/CFW-CONTRACTS.md` states what the port must do on each firmware, with

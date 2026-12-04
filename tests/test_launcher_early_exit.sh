@@ -45,7 +45,8 @@ chmod +x "$TMP/bin/uname"
 # It deliberately carries no runtimes/: a PortMaster without the LOVE runtime
 # is precisely the device under test.
 mkdir -p "$TMP/xdg/PortMaster"
-printf '# stub for tests\n' >"$TMP/xdg/PortMaster/control.txt"
+printf 'printf "%%s\\n" "${PORT_32BIT:-unset}" > "%s"\n' "$TMP/portmaster-abi.txt" \
+  >"$TMP/xdg/PortMaster/control.txt"
 
 unset CFW_NAME MCPE_CFW_OVERRIDE MCPE_CFW MCPE_CFW_CONFIDENCE MCPE_CFW_CACHE_KEY
 
@@ -111,3 +112,78 @@ for forbidden in mcpelauncher-client wp_weston bottomd; do
 done
 
 echo "launcher early-exit execution tests passed"
+
+# Same 64-bit kernel with a 32-bit native userland: the CFW module must see
+# PORT_32BIT on its first source, before get_controls chooses its helper ABI.
+cat >"$TMP/bin/getconf" <<'STUB'
+#!/bin/sh
+[ "${1:-}" = LONG_BIT ] && { echo 32; exit 0; }
+exec /usr/bin/getconf "$@"
+STUB
+chmod +x "$TMP/bin/getconf"
+set +e
+PATH="$TMP/bin:$PATH" HOME="$TMP/home" XDG_DATA_HOME="$TMP/xdg" \
+MCPE_PROBE_ROOT="$FIXTURE" MCPE_TEST_ARCH=aarch64 MCPE_TEST_COMPOSITOR=none \
+MCPE_TEST_FB_MODE=720x480 MCPE_MENU=auto \
+  timeout 120 bash "$PORT/Minecraft Bedrock.sh" >"$TMP/out.txt" 2>"$TMP/err.txt"
+rc=$?
+set -e
+[ "$rc" = 1 ] || fail "32-bit userland launch did not reach its expected no-version exit"
+grep -qx Y "$TMP/portmaster-abi.txt" || fail "PortMaster was sourced before selecting the native 32-bit helper ABI"
+echo "PortMaster native userland bootstrap test passed"
+
+# An installed Horizon can launch from the menu before any Bedrock APK is
+# present. The menu process must exit before Horizon takes the display.
+mkdir -p "$TMP/xdg/PortMaster/runtimes/love_11.5" \
+  "$PORT/horizon/bin" "$PORT/horizon/resources/assets"
+touch "$PORT/horizon/resources/asset-index.json" "$PORT/horizon/bin/horizon-client"
+chmod +x "$PORT/horizon/bin/horizon-client"
+cat >"$PORT/Horizon.sh" <<'STUB'
+#!/bin/bash
+set -eu
+[ "$PWD" = "$(dirname "$0")" ]
+[ -f launcher-menu-exited ]
+[ -z "${GAMEDIR:-}${MCPE_GAMEDIR:-}" ]
+[ "${SDL_GAMECONTROLLERCONFIG:-}" = firmware-mapping ]
+printf 'horizon started\n' >horizon-started
+exit 7
+STUB
+cat >"$TMP/bin/love-stub" <<'STUB'
+#!/bin/bash
+set -eu
+test "$MCPE_MENU_HORIZON" = "$EXPECTED_HORIZON"
+if [ "$MCPE_MENU_HORIZON" = 1 ]; then
+  printf 'play_horizon\n\n' >"$MCPE_GAMEDIR/config/menu_action.txt"
+  sleep 0.1
+  touch "$MCPE_GAMEDIR/../launcher-menu-exited"
+else
+  printf 'exit\n\n' >"$MCPE_GAMEDIR/config/menu_action.txt"
+fi
+STUB
+chmod +x "$TMP/bin/love-stub"
+printf 'LOVE_RUN=%q\n' "$TMP/bin/love-stub" >"$TMP/xdg/PortMaster/runtimes/love_11.5/love.txt"
+
+launch_with_horizon() {
+  PATH="$TMP/bin:$PATH" HOME="$TMP/home" XDG_DATA_HOME="$TMP/xdg" \
+    MCPE_PROBE_ROOT="$FIXTURE" MCPE_TEST_ARCH=aarch64 MCPE_TEST_COMPOSITOR=none \
+    MCPE_TEST_FB_MODE=720x480 MCPE_MENU=1 EXPECTED_HORIZON="$1" \
+    SDL_GAMECONTROLLERCONFIG=firmware-mapping \
+    timeout 120 bash "$PORT/Minecraft Bedrock.sh" >"$TMP/out.txt" 2>"$TMP/err.txt"
+}
+
+launch_with_horizon 0 || fail "32-bit userland should hide the Horizon action"
+[ ! -e "$PORT/horizon-started" ] || fail "Horizon started on 32-bit userland"
+rm "$TMP/bin/getconf"
+rc=0
+launch_with_horizon 1 || rc=$?
+[ "$rc" = 7 ] && grep -qx 'horizon started' "$PORT/horizon-started" ||
+  fail "Horizon was not launched after the menu exited, or its status was lost"
+grep -qx 'horizon_exit=7' "$REPORT" || fail "the boot report lost Horizon's exit status"
+grep -q '^done[[:space:]]' "$GAME/logs/stage.txt" || fail "Horizon completion did not finish the breadcrumb"
+rm "$PORT/horizon-started" "$PORT/horizon/resources/asset-index.json"
+launch_with_horizon 2 || fail "missing Horizon assets should switch the menu to state 2"
+[ ! -e "$PORT/horizon-started" ] || fail "Horizon started with missing assets"
+rm "$PORT/horizon/bin/horizon-client"
+launch_with_horizon 0 || fail "an incomplete installation should hide the Horizon action"
+[ ! -e "$PORT/horizon-started" ] || fail "an incomplete Horizon installation started"
+echo "Horizon menu handoff tests passed"

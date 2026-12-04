@@ -1,0 +1,79 @@
+{
+  "namespace": "online_safety",
+
+  "handheld_title": {
+    "type": "label",
+    "size": ["default", 20],
+    "font_scale_factor": 2,
+    "color": "$title_text_color",
+    "text": "$text_name",
+    "layer": 4,
+    "shadow": false
+  },
+
+  "online_safety_proceed_button": {
+    "$button_font_scale_factor": 2,
+    "$button_text_max_size": ["100%", 20]
+  },
+  "online_safety_back_button": {
+    "$button_font_scale_factor": 2,
+    "$button_text_max_size": ["100%", 20]
+  },
+  "online_safety_description": { "font_scale_factor": 2 },
+  "online_safety_label_panel": { "$scroll_size": [10, "100% - 8px"] },
+
+  "online_safety_dialog": {
+    "size": [428, 350],
+    "$button_size": ["100%", 60],
+    "$use_custom_title_control": true,
+    "$custom_title_label": "online_safety.handheld_title",
+    "controls": [
+      {
+        "common_panel@common.common_panel": { "$dialog_background": "dialog_background_opaque" }
+      },
+      {
+        "title_label@common_dialogs.title_label": {
+          "$title_size": ["100%c", 20],
+          "$title_offset": [0, 15]
+        }
+      },
+      {
+        "text_well@popup_dialog.handheld_text_well": {
+          "anchor_from": "top_middle",
+          "anchor_to": "top_middle",
+          "offset": [0, 46],
+          "size": ["100% - 32px", "100% - 192px"]
+        }
+      },
+      {
+        "panel_indent": {
+          "type": "panel",
+          "size": ["100% - 32px", "100% - 192px"],
+          "offset": [0, 46],
+          "anchor_from": "top_middle",
+          "anchor_to": "top_middle",
+          "layer": 3,
+          "controls": [
+            { "inside_header_panel@$child_control": {} }
+          ]
+        }
+      },
+      {
+        "top_button_panel@$top_button_panel": {
+          "size": ["100% - 28px", 60],
+          "offset": [0, -78],
+          "anchor_from": "bottom_middle",
+          "anchor_to": "bottom_middle"
+        }
+      },
+      {
+        "bottom_button_panel@$bottom_button_panel": {
+          "size": ["100% - 28px", 60],
+          "offset": [0, -14],
+          "anchor_from": "bottom_middle",
+          "anchor_to": "bottom_middle"
+        }
+      }
+    ]
+  }
+}

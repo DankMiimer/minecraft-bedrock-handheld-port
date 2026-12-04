@@ -15,6 +15,8 @@ import zipfile
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "portmaster" / "minecraftbedrock"
 PAYLOAD_SOURCE = PACKAGE / "minecraftbedrock"
+HORIZON_PACKAGE = ROOT / "portmaster" / "horizon"
+HORIZON_PAYLOAD = HORIZON_PACKAGE / "horizon"
 RGDS_RELEASE = ROOT / "bottomscreen" / "release"
 BOTTOMSCREEN = ROOT / "bottomscreen"
 SOURCE_RELEASE = ROOT / "source_release"
@@ -25,6 +27,14 @@ PRIVATE_PARTS = {"_libs", "MCPE_versions", "exported_apks", ".git", "__pycache__
 RUNTIME_EXCLUDES = {
     "apk", "config", "logs", "runtime", "profiles", "versions", "backups",
     "log.txt", "setup_error.txt", ".mesa_cache",
+    "resources", "saves", "resourcepacks", ".horizon-cache", "crash-reports",
+    "launch.log", "presentation.log", "launch.env",
+    "options.txt", "horizon-graphics.txt", "horizon-extras.txt",
+    "horizon-controller.txt", "horizon-mods.txt", "horizon-player.txt",
+}
+SYSTEM_LIBRARY_NAMES = {
+    "libc.so.6", "libm.so.6", "libdl.so.2", "libpthread.so.0", "librt.so.1",
+    "libgcc_s.so.1", "libstdc++.so.6", "libgbm.so.1", "libgbm.so.1.0.0",
 }
 
 
@@ -43,7 +53,8 @@ def write_text_lf(path: pathlib.Path, value: str) -> None:
 
 def copytree_filtered(source: pathlib.Path, destination: pathlib.Path) -> None:
     def ignore(_directory: str, names: list[str]) -> set[str]:
-        return {name for name in names if name in RUNTIME_EXCLUDES or name in PRIVATE_PARTS or name.endswith((".pyc", ".part"))}
+        return {name for name in names if name in RUNTIME_EXCLUDES or name in PRIVATE_PARTS
+                or name in SYSTEM_LIBRARY_NAMES or name.endswith((".pyc", ".part"))}
     shutil.copytree(source, destination, ignore=ignore)
 
 
@@ -63,6 +74,27 @@ def require_aarch64(path: pathlib.Path) -> None:
 
 def require_armhf(path: pathlib.Path) -> None:
     require_elf_machine(path, 1, 40, "ARMHF")
+
+
+def copy_client(source: pathlib.Path, destination: pathlib.Path, arch: str, edition: str) -> None:
+    """Copy an artifact and only provenance which actually matches its bytes."""
+    shutil.copy2(source, destination)
+    manifest = source.with_name(source.name + ".buildinfo.json")
+    target_manifest = destination.with_name(destination.name + ".buildinfo.json")
+    if manifest.is_file():
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        if (data.get("schema") != 1 or data.get("sha256") != sha256(source) or
+                data.get("arch") != arch or data.get("edition") != edition or
+                data.get("evidence") != "built"):
+            raise SystemExit(f"client build provenance does not match: {source}")
+        shutil.copy2(manifest, target_manifest)
+    else:
+        target_manifest.unlink(missing_ok=True)
+    legacy = destination.with_name(destination.name + ".buildinfo")
+    if legacy.is_file():
+        fields = dict(line.split("=", 1) for line in legacy.read_text().splitlines() if "=" in line)
+        if fields.get("sha256") != sha256(source):
+            legacy.unlink()
 
 
 def reject_binary_markers(path: pathlib.Path, markers: tuple[bytes, ...], label: str) -> None:
@@ -99,8 +131,15 @@ def stage_standard(root: pathlib.Path, version: str, channel: str,
     reject_binary_markers(armhf_client, (b"mcpe_telemetry", b"mcpe_mirror"), "standard client")
     payload = root / "ports" / "minecraftbedrock"
     copytree_filtered(PAYLOAD_SOURCE, payload)
-    shutil.copy2(arm64_client, payload / "bin" / "mcpelauncher-client")
-    shutil.copy2(armhf_client, payload / "bin32" / "mcpelauncher-client")
+    copy_client(arm64_client, payload / "bin" / "mcpelauncher-client", "aarch64", "standard")
+    copy_client(armhf_client, payload / "bin32" / "mcpelauncher-client", "armhf", "standard")
+    optional = armhf_client.with_name(armhf_client.name + ".deps")
+    if optional.is_dir():
+        destination = payload / "lib32" / "optional"
+        destination.mkdir(parents=True, exist_ok=True)
+        for name in ("libssl.so.1.1", "libcrypto.so.1.1", "packages.txt"):
+            shutil.copy2(optional / name, destination / name)
+        shutil.copy2(optional / "LICENSE.OpenSSL-1.1.txt", payload / "licenses" / "LICENSE.OpenSSL-1.1.txt")
     shutil.copy2(context_bridge, payload / "bin" / "crusty-context-v1.so")
     stamp_payload(payload, version, channel, standard_edition())
     (root / "roms" / "ports").mkdir(parents=True, exist_ok=True)
@@ -165,7 +204,7 @@ def stage_rgds(root: pathlib.Path, version: str, channel: str, client: pathlib.P
     shutil.rmtree(payload / "bin32", ignore_errors=True)
     shutil.rmtree(payload / "lib32", ignore_errors=True)
     (payload / "run_bedrock32.sh").unlink(missing_ok=True)
-    shutil.copy2(client, payload / "bin" / "mcpelauncher-client")
+    copy_client(client, payload / "bin" / "mcpelauncher-client", "aarch64", "rgds")
     shutil.copy2(context_bridge, payload / "bin" / "crusty-context-v1.so")
     edition = json.loads((RGDS_RELEASE / "edition.json").read_text(encoding="utf-8"))
     stamp_payload(payload, version, channel, edition)
@@ -191,6 +230,33 @@ def stage_rgds(root: pathlib.Path, version: str, channel: str, client: pathlib.P
         prefix.mkdir(parents=True, exist_ok=True)
         shutil.copy2(RGDS_RELEASE / "Minecraft Bedrock RGDS.sh", prefix / "Minecraft Bedrock RGDS.sh")
     rgds_metadata(root)
+    return payload
+
+
+def stage_horizon(root: pathlib.Path, version: str, channel: str,
+                  horizon_client: pathlib.Path, horizon_ctl: pathlib.Path,
+                  horizon_prepare: pathlib.Path, fbdev_probe: pathlib.Path,
+                  horizon_audit: pathlib.Path) -> pathlib.Path:
+    for artifact in (horizon_client, horizon_ctl, horizon_prepare, fbdev_probe, horizon_audit):
+        require_aarch64(artifact)
+    payload = root / "ports" / "horizon"
+    copytree_filtered(HORIZON_PAYLOAD, payload)
+    bin_dir = payload / "bin"
+    bin_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(horizon_client, bin_dir / "horizon-client")
+    shutil.copy2(horizon_ctl, bin_dir / "horizon-ctl")
+    shutil.copy2(horizon_prepare, bin_dir / "horizon-prepare")
+    present_dir = payload / "h700-present"
+    present_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(fbdev_probe, present_dir / "fbdev-probe")
+    shutil.copy2(horizon_audit, present_dir / "horizon-audit.so")
+    edition = json.loads((HORIZON_PAYLOAD / "edition.json").read_text(encoding="utf-8"))
+    stamp_payload(payload, version, channel, edition)
+    (root / "roms" / "ports").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(HORIZON_PACKAGE / "Horizon.sh", root / "ports" / "Horizon.sh")
+    shutil.copy2(HORIZON_PACKAGE / "Horizon.sh", root / "roms" / "ports" / "Horizon.sh")
+    shutil.copy2(HORIZON_PACKAGE / "README.md", root / "README.md")
+    shutil.copy2(PACKAGE / "COMPATIBILITY.md", root / "COMPATIBILITY.md")
     return payload
 
 
@@ -252,7 +318,15 @@ def make_zip(root: pathlib.Path, output: pathlib.Path) -> None:
         for path, name in iter_files(root):
             info = zipfile.ZipInfo(name, FIXED_TIME)
             info.compress_type = zipfile.ZIP_DEFLATED
-            executable = path.suffix in {".sh", ".py"} or "/bin/" in f"/{name}" or name.endswith(("/bottomd", "/bedrockmap", "/mcpelauncher-client"))
+            executable = (
+                path.suffix in {".sh", ".py"}
+                or "/bin/" in f"/{name}"
+                or name.endswith((
+                    "/bottomd", "/bedrockmap", "/mcpelauncher-client",
+                    "/horizon-client", "/horizon-ctl", "/horizon-prepare",
+                    "/fbdev-probe", "/horizon-audit.so",
+                ))
+            )
             # Mark entries as UNIX regular files.  BusyBox unzip (used by
             # PortMaster CFWs) ignores permission bits on DOS-origin entries.
             info.create_system = 3
@@ -289,6 +363,7 @@ def source_zip(output: pathlib.Path) -> None:
         # Reproducible ARM64 build helper for the optional on-device downloader.
         ROOT / "tools" / "ondevice-downloader",
         PACKAGE,
+        HORIZON_PACKAGE,
     ]
     compiled_payload_dirs = {"bin", "bin32", "lib32", "libs.aarch64"}
     # Local build output of the Windows tool: never part of its source. The
@@ -321,7 +396,11 @@ def source_zip(output: pathlib.Path) -> None:
                     or any(part in build_output_dirs for part in path.relative_to(source).parts)
                 ):
                     continue
-                if path.suffix in {".o", ".pyc"} or path.name in {"bottomd", "telemetry_dump", "test_feed", "test_mirror", "test_downscale", "test_daynight", "test_worldinfo"}:
+                if path.suffix in {".o", ".pyc"} or path.name in {
+                    "bottomd", "telemetry_dump", "test_feed", "test_mirror",
+                    "test_downscale", "test_daynight", "test_worldinfo",
+                    "fbdev-probe", "horizon-audit.so",
+                }:
                     continue
                 rel = path.relative_to(ROOT).as_posix()
                 info = zipfile.ZipInfo(rel, FIXED_TIME)
@@ -335,7 +414,11 @@ def source_zip(output: pathlib.Path) -> None:
 def inspect_archive(path: pathlib.Path, edition: str) -> None:
     with zipfile.ZipFile(path) as archive:
         names = archive.namelist()
-        forbidden = (".apk", "libminecraftpe.so", "/versions/", "/profiles/", "/_libs/")
+        forbidden = (
+            ".apk", ".apks", ".apkm", ".xapk", ".jar", ".nbt",
+            "libminecraftpe.so", "/versions/", "/profiles/", "/_libs/",
+            "/resources/assets/", "/resources/asset-index.json", "/saves/", "/.horizon-cache/",
+        )
         for name in names:
             normalized = "/" + name.lower()
             if any(value in normalized for value in forbidden):
@@ -345,12 +428,12 @@ def inspect_archive(path: pathlib.Path, edition: str) -> None:
             for name in names:
                 if any(marker in name.lower() for marker in markers):
                     raise SystemExit(f"dual-screen artifact in standard archive: {name}")
-        elif edition == "rgds":
+        elif edition in ("rgds", "horizon"):
             armhf_markers = ("/bin32/", "/lib32/", "run_bedrock32", "arm-linux-gnueabihf")
             for name in names:
                 normalized = "/" + name.lower()
                 if any(marker in normalized for marker in armhf_markers):
-                    raise SystemExit(f"armhf artifact in arm64-only RGDS archive: {name}")
+                    raise SystemExit(f"armhf artifact in arm64-only {edition} archive: {name}")
 
 
 def main() -> int:
@@ -368,6 +451,11 @@ def main() -> int:
     parser.add_argument("--bottomd", type=pathlib.Path, required=True)
     parser.add_argument("--bedrockmap", type=pathlib.Path, required=True)
     parser.add_argument("--context-bridge", type=pathlib.Path, required=True)
+    parser.add_argument("--horizon-client", type=pathlib.Path, default=None)
+    parser.add_argument("--horizon-ctl", type=pathlib.Path, default=None)
+    parser.add_argument("--horizon-prepare", type=pathlib.Path, default=None)
+    parser.add_argument("--fbdev-probe", type=pathlib.Path, default=None)
+    parser.add_argument("--horizon-audit", type=pathlib.Path, default=None)
     parser.add_argument("--repo", default="DankMiimer/minecraft-bedrock-handheld-port")
     parser.add_argument("--base-index", type=pathlib.Path, default=ROOT / "release-index.json")
     parser.add_argument(
@@ -417,9 +505,31 @@ def main() -> int:
             ("minecraftbedrock.standard", standard_zip),
             ("minecraftbedrock.rgds", rgds_zip),
         ]
+        horizon_inputs = (
+            args.horizon_client, args.horizon_ctl, args.horizon_prepare,
+            args.fbdev_probe, args.horizon_audit,
+        )
+        sbom_pairs = [
+            ("standard", standard_sbom, args.out_dir / f"minecraftbedrock-standard-v{args.version}.spdx.json"),
+            ("rgds", rgds_sbom, args.out_dir / f"minecraftbedrock-rgds-v{args.version}.spdx.json"),
+        ]
+        if any(horizon_inputs):
+            if not all(horizon_inputs):
+                raise SystemExit("all five --horizon-* / --fbdev-probe / --horizon-audit paths must be supplied together")
+            horizon_root = temp / "horizon"
+            stage_horizon(
+                horizon_root, args.version, args.channel,
+                args.horizon_client, args.horizon_ctl, args.horizon_prepare,
+                args.fbdev_probe, args.horizon_audit,
+            )
+            horizon_sbom = write_sbom(horizon_root, "horizon-aarch64", args.version)
+            horizon_zip = args.out_dir / f"horizon-aarch64-v{args.version}.zip"
+            make_zip(horizon_root, horizon_zip)
+            inspect_archive(horizon_zip, "horizon")
+            products.append(("horizon.aarch64", horizon_zip))
+            sbom_pairs.append(("horizon-sbom", horizon_sbom, args.out_dir / f"horizon-aarch64-v{args.version}.spdx.json"))
         external_sboms = []
-        for name, source in (("standard", standard_sbom), ("rgds", rgds_sbom)):
-            target = args.out_dir / f"minecraftbedrock-{name}-v{args.version}.spdx.json"
+        for name, source, target in sbom_pairs:
             shutil.copy2(source, target)
             external_sboms.append((f"{name}-sbom", target))
     src_zip = args.out_dir / f"minecraftbedrock-source-v{args.version}.zip"
@@ -520,7 +630,8 @@ def main() -> int:
         "show remote terrain as unavailable instead of reusing cached local tiles.\n\n"
         "## Legal\n\n"
         "No game files are included. Users must supply an official Minecraft "
-        "Bedrock Android APK or complete split set from an account that owns it.\n\n"
+        "Bedrock Android APK or complete split set from an account that owns it "
+        "(and Java Edition 26.3 assets if installing the optional Horizon package).\n\n"
         "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH "
         "MOJANG OR MICROSOFT.\n",
     )

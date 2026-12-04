@@ -8,6 +8,10 @@ if ! type mcpe_resolve_cfw >/dev/null 2>&1; then
   # shellcheck disable=SC1091
   . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 fi
+if ! type mcpe_loader_present >/dev/null 2>&1; then
+  # shellcheck disable=SC1091
+  . "$(dirname "${BASH_SOURCE[0]}")/abi.sh"
+fi
 
 mcpe_first_drm_mode() {
   local connector mode
@@ -106,8 +110,8 @@ mcpe_probe_platform() { # output env file
     ls "$probe_root"/sys/class/drm/card* >/dev/null 2>&1 && has_drm=1
   { [ -e "$probe_root/dev/mali" ] || [ -e "$probe_root/dev/mali0" ] || ls "$probe_root"/usr/lib*/libmali*.so* >/dev/null 2>&1; } && has_mali=1
   { ls "$probe_root"/usr/lib*/dri/*_dri.so >/dev/null 2>&1 || ls "$probe_root"/usr/lib*/libEGL_mesa.so* >/dev/null 2>&1; } && has_mesa=1
-  { [ -e "$probe_root/lib/ld-linux-aarch64.so.1" ] || [ -e "$probe_root/usr/lib/ld-linux-aarch64.so.1" ] || [ "$arch" = aarch64 ]; } && has_arm64_loader=1
-  { [ -e "$probe_root/lib/ld-linux-armhf.so.3" ] || [ -e "$probe_root/usr/lib32/ld-linux-armhf.so.3" ] || [ -e "$probe_root/usr/arm-linux-gnueabihf/lib/ld-linux-armhf.so.3" ]; } && has_armhf_loader=1
+  mcpe_loader_present arm64 && has_arm64_loader=1
+  mcpe_loader_present armhf && has_armhf_loader=1
   [ -r "$probe_root/dev/dri/card0" ] && drm_read=1
   [ -w "$probe_root/dev/dri/card0" ] && drm_write=1
   [ -r "$probe_root/dev/mali" ] || [ -r "$probe_root/dev/mali0" ] && mali_read=1
@@ -168,7 +172,12 @@ mcpe_probe_platform() { # output env file
   else backend=none
   fi
 
-  if [ -n "$mode" ]; then
+  # Firmware helpers describe the active logical output; the first DRM mode
+  # may belong to a different output or exceed the compositor's surface size.
+  if [ -n "${DISPLAY_WIDTH:-}" ] && [ -n "${DISPLAY_HEIGHT:-}" ] &&
+     [ "$compositor" != none ]; then
+    active_width="$DISPLAY_WIDTH"; active_height="$DISPLAY_HEIGHT"
+  elif [ -n "$mode" ]; then
     active_width="${mode%x*}"; active_height="${mode#*x}"
   elif [ -n "$fb_mode" ]; then
     active_width="${fb_mode%x*}"; active_height="${fb_mode#*x}"
@@ -221,6 +230,7 @@ mcpe_apply_platform_profile() {
   mcpe_probe_platform "$resolved" || return 1
   # shellcheck disable=SC1090
   source "$resolved"
+  mcpe_export_platform
   export MCPE_HOST_ARCH MCPE_HOST_PROFILE MCPE_HOST_COMPOSITOR
   export MCPE_GRAPHICS_BACKEND_RESOLVED MCPE_AUDIO_BACKEND_RESOLVED MCPE_IS_RGDS
   export MCPE_CFW MCPE_CFW_CONFIDENCE
@@ -246,4 +256,14 @@ mcpe_apply_platform_profile() {
   # chunks. The client still accepts the MCPE_PIN_* and MCPE_FAKE_NPROC
   # variables as explicit developer overrides for comparison runs; the port no
   # longer supplies them automatically.
+}
+
+mcpe_export_platform() {
+  export MCPE_HOST_ARCH MCPE_HOST_MODEL MCPE_HOST_COMPATIBLE MCPE_HOST_OS
+  export MCPE_CFW MCPE_CFW_CONFIDENCE MCPE_HOST_MEMORY_KB MCPE_HOST_PROFILE
+  export MCPE_HAS_ARM64_LOADER MCPE_HAS_ARMHF_LOADER MCPE_HOST_COMPOSITOR
+  export MCPE_GRAPHICS_BACKEND_RESOLVED MCPE_AUDIO_BACKEND_RESOLVED
+  export MCPE_DRM_CONNECTOR MCPE_DRM_MODE MCPE_DRM_INVENTORY
+  export MCPE_ACTIVE_WIDTH MCPE_ACTIVE_HEIGHT MCPE_HAS_MESA MCPE_HAS_MALI MCPE_HAS_DRM
+  export MCPE_GAMEPAD_EVENTS MCPE_PORTMASTER_MAPPING
 }

@@ -10,7 +10,7 @@ have moved two screens and nothing else.
 
 | | JSON UI | Ore UI |
 |---|---|---|
-| Screens | HUD, inventory and containers, chat, pause, main menu, world list | Create New World, death, sign-in, settings tabs, achievements |
+| Screens | HUD, inventory and containers, chat, pause, main menu, world list, in-world Game settings | Create New World, death, sign-in, some settings screens, achievements |
 | Drawn by | the engine | cohtml |
 | Answers to | stock scale: real render surface; individual controls: JSON layout overrides | the reported Android DPI |
 | Resource packs | can override | cannot touch it at all |
@@ -104,6 +104,216 @@ emits both `0x138` and `0x162`. Map new hardware by running with
 `MCPE_SCREENSHOT_DEBUG=1`, which logs every code and the live held-set.
 `MCPE_SCREENSHOT_COMBO=menu+r3` overrides the chord in the pad's own labels and
 `MCPE_SCREENSHOTS=0` disables it.
+
+## Bedrock 1.21.51.01 screen audit, 2026-12-01
+
+Captured on the RG34XX-SP with KNULLI Scarab, the Standard `2.1.0-compat.4`
+client, the hash-pinned ARM64 game, Handheld UI On, native 720×480, launcher
+UI zoom Off, and Android density 1. The game ran with a disposable profile
+and a new test world. The local directory
+`build/diagnostics/ui-audit-1.21.51.01-20261201/` contains 18 full-size
+screenshots and a ZIP of the set.
+Measured from the rendered glyphs, Play is 16 pixels high, Sign In is
+8 pixels, and Create New on the world list is 7 pixels. The ten red hearts
+span 79 × 7 pixels, beside a hotbar about 546 pixels wide. The inventory
+already uses 56-pixel cells in the capture.
+
+| Screen | What the pack enlarged | What still needs work |
+|---|---|---|
+| Title and pause | The main button groups and labels | Sign In, Profile, Dressing Room, the avatar name, the pause player list, and the quit confirmation. Increase those controls and their focus and hit bounds individually. Reflow the pause sidebar so it keeps clear of the main controls. |
+| Play and world list | The title-screen Play button that leads here | The tabs, labels, counts, Create New and Recover Worlds text, world-row details, and warning dialogs. Start in `play_screen.json` with the tab stack, local-row templates, and their heights and scroll viewport. The list already has a broad panel, so use the space for larger text and taller rows. |
+| Survival HUD | The nine-slot hotbar, selected-slot frame, and XP bar | Hearts and hunger retain their native size. Contextual help and incoming chat text still have small bitmap glyphs. Use HUD-specific overrides for prompts and text. Share their safe area with status rows so neither obscures the other. |
+| Pocket inventory | The 2× recipe cells, crafting grid, inventory strip, and category buttons | The close glyph, search/filter details and creative item tooltip lag behind their panels. Scale the remaining glyphs and tooltip bounds. Verify the high-contrast focus frame, count placement and long item names. Keep the current cell sizes. |
+| Chat | Stock chat geometry | Chat/Exit header, messages, keyboard/settings/send glyphs, and the bottom input strip. Start with `chat_header`, `chat_bottom_panel` and `text_edit_box` in `chat_screen.json`. Increase the title and input row together, then give the history the remaining height and keep it scrollable. Include slash autocomplete and text entry in acceptance. |
+| In-world Game settings | The pause Settings button that leads here | The captured Game tab uses the JSON settings layout. Its category labels, control values, switches and achievement confirmation are still small. Scale category rows and form controls together and preserve independent left/right scrolling. |
+| Create New World | Stock Ore UI geometry | Text and buttons are already large. The initial viewport cuts off part of the Difficulty control under the controller footer. Verify the last setting can scroll fully above the footer before increasing its density. |
+
+For the next resource-pack pass, use the exact installed build's UI definitions.
+Expand bitmap labels and their bounds together, use the stock focus and action
+bindings, and allow longer text to wrap in scrollable areas. Start at 2× text
+where it fits. When a container cannot fit an entire doubled layout, keep
+both grids usable by reflowing them rather than cropping slots. A nine-column
+grid with 32-pixel art in 36-pixel cells needs 324 pixels before padding. Use
+both panels' budgets when checking side-by-side layouts at 640×480 and 720×480.
+Measure Classic inventory, chest, crafting table, furnace and trading screens
+independently of the Pocket inventory generator. The fresh captures cover
+Pocket survival and creative inventory.
+
+For native status icons, use the existing viewport experiment as a separate
+work item. The historic 1.5× run increased hearts from roughly 79 to 119 pixels
+wide. On a 720×480 panel it reports a 480×320 logical surface. Pair it with
+2× hotbar art to keep the ninth slot visible. Gate any release on
+pointer-coordinate conversion, a fully usable Create New World form, and
+normal gamepad focus. Instrument `cohtml::ViewImpl::Resize` and confirm its
+actual calls on the installed binary before trying a per-view layout change.
+[Coherent View API](https://docs.coherent-labs.com/cpp-gameface/api_reference/classes/classcohtml_1_1_view/)
+
+Use the main menu, saved-world list, survival HUD, Pocket and Classic
+inventory, crafting table, chest, furnace, trade, chat, Game settings, Create
+New World, and death/respawn as the release screenshot matrix. Include long
+localized labels, cursor navigation, all nine hotbar slots, the last item in
+each scroll area, and health/hunger/armour/air transitions in the manual
+controller pass. [Bedrock JSON UI element reference](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/jsonuireference/examples/jsonuicomponents/ui_element?view=minecraft-bedrock-stable)
+
+### Second Handheld UI pass, 2026-12-01 (on device, not yet released)
+
+Same device, build, client (`2.1.0-compat.4`) and settings as the audit, in an
+isolated QA directory with the game bind-mounted read-only and a disposable
+profile. Before/after captures: `build/diagnostics/handheld-ui-pass2-20261201/`.
+All overrides derive from this build's stock values (checked byte-identical to
+the device's `vanilla/ui`) at integer text factors.
+
+Verified on device with gamepad focus:
+
+- **World list** (`play_screen.json`): 60-unit tabs with 2× labels, counts and
+  icons; Create New and Recover Worlds 60 units with 2× labels; Realms row and
+  section labels 2×; the recovery text wraps instead of clipping. **Saved-world
+  rows** are 58 units with 2× name/date/mode/size, a screenshot that scales with
+  the row and a 44×32 edit icon. Focus moves Create New → Realms → row → edit.
+- **Common dialogs** (`popup_dialog.modal_dialog_popup`): 428 units wide with 2×
+  title, body and 60-unit buttons. The stock hollow nine-slice has a fixed 23 px
+  title strip, so the 2× dialog uses the opaque background plus a drawn text well
+  with the same 1 px bevel colours. Checked: exit, External Storage warning,
+  "Turn off achievements?" (focus and Continue work). Its button panels are
+  separate `handheld_*` copies so `progress_dialog_popup` keeps stock geometry.
+  The online-play warning (`common_dialogs.main_panel_two_buttons` via
+  `online_safety_dialog`) gets the same treatment on its own instance.
+- **Chat**: 2× header, back chevron, messages (with inline glyphs), 54-unit input
+  strip and glyphs. `$font_size: large` measured exactly 2× in the edit box and
+  the settings World Name (`extra_large` is 4×). The cheats-only host "/" button
+  is 54 units with a 2× glyph (`host_options_screen.json`, not re-captured).
+  A resource-pack path naming a variable child (`$text_edit_text_control`)
+  silently invalidated the whole file - avoid such keys.
+- **Pocket tooltips**: `hover_text_renderer` ignores `font_scale_factor`, like the
+  heart renderer. The pack replaces it inside `common.highlight_slot_panel` with
+  a JSON label bound to the same `$hover_text_binding_name` collection value,
+  2×, `purpleBorder` background, `allow_clipping: false`, hidden when empty.
+  Verified on recipe-book, creative and empty hotbar slots.
+- **Settings** (`settings_sections/`): 60-unit section buttons, 2× labels and
+  group headers, generated 2× section glyphs
+  (`scripts/build_handheld_settings.py`), 60×32 toggles, 32-unit sliders,
+  60-unit dropdowns with 2× option lists; left list scrolls with focus. Audio
+  places each slider in a fixed 16-unit row with 36-unit gaps, so the generator
+  doubles both (`sound_section`) and the labels no longer touch the slider above.
+- **Pause sidebar**: 240-unit info panel, 2× world/player rows, 48-unit Invite,
+  2× Dressing Room and Profile; the menu column reflows narrower.
+- **Pocket containers** (`scripts/build_handheld_containers.py`): fresh 1×
+  captures first, then 2×. Chest family: 56-unit cells with 48-unit item art
+  (3× of 16; stock is 24), 2× headers and close button; the horizontal-rescaling
+  grids reflow to 4 and 5 columns and focus scrolls the inventory to its last
+  row. Furnace: the same inventory grid; the fixed block doubles to 208×220 with
+  64-unit Input/Fuel/Result slots, 2× labels, flames and arrow. The standalone
+  crafting table already used the earlier 56-unit Pocket cells and fits.
+
+Fresh Classic captures (UI profile 0 in the disposable profile): Classic
+inventory and crafting table show the shared `crafting` recipe-book overrides
+at 2× with overlapping category tabs beside a 1× panel (the known namespace
+ownership blocker); Classic chest and furnace are stock 1×. The Classic world
+list holds a fixed 282-unit panel that cannot fit the 2× tabs and row, so
+`common_play_screen_panel` now uses the Pocket proportion in both profiles
+(not re-captured in Classic after the change).
+
+Open: the title-screen Sign In/Profile/Dressing Room overrides broke their
+form-fitting layout (full-width bar over Dressing Room) and were reverted to
+stock; settings header titles stay 1× (the strip is part of the hollow
+texture), and the Global Resources / Resource Packs section buttons, the
+"cannot earn achievements" info line and the Touch control-mode preview use
+other templates and stay 1×; the "Create…" chooser and loading screen are
+stock; Classic containers need their own layouts; slash autocomplete is
+unverified because this client keeps only the first key from a uinput keyboard
+per text-box selection (the keyboard emits every key; checked with an evdev
+reader). Trading and respawn were not captured: both need a trader or a death
+that the gamepad-only creative flow did not reach in time.
+
+Test-harness notes for the next pass: stop EmulationStation for SSH-launched
+QA (it otherwise receives every injected pad event) and restart it after; the
+launcher's frontend restore starts it again after each client exit. After a
+reboot, Knulli's `/tmp/gamecontrollerdb.txt` lacks the pad's mapping until ES
+launches a port, and the port's fallback
+`controls/rg34xxsp.sdl.gamecontrollerdb.txt` used label-based roles
+(`a:b3,b:b4,x:b6,y:b5`) where configgen uses positional ones
+(`a:b4,b:b3,x:b5,y:b6`; `es_input.cfg` puts the A label on code 304), so confirm
+and back swapped on launches without that file. The fallback now copies
+configgen's roles and `tests/test_controls.sh` pins them.
+
+### Classic inventory and title controls follow-up, 2026-12-01
+
+The shared `crafting` geometry now defaults to stock. The Pocket screen sets
+the larger values through `inventory_screen_pocket_base`, so the generated
+overrides keep the 56-unit Pocket cells, enlarged recipe controls and text
+without crowding the Classic recipe book. Classic survival inventory renders
+at stock size and D-pad focus can move into the crafting grid. The wider
+Classic world list shows the saved-world details and accepts focus on the row.
+Dedicated enlarged Classic container layouts are still open.
+
+The title screen uses 40-unit, content-fitting buttons with 2× labels for
+Sign In, Profile and Dressing Room. The skin panel sits lower to clear the
+main menu. The gamepad Dressing Room prompt in pause also has wider text
+bounds. The final German capture shows the full `Ankleidezimmer` label on
+both screens at 720×480.
+
+The QA client logged the fallback SDL roles `a:b4,b:b3,x:b5,y:b6` with no
+RG34XX-SP entry in the firmware's temporary mapping file. Injected inputs on
+the handheld confirmed A and B in the launcher, A to open Play, Y to open
+inventory and X to open Dressing Room from pause. B returned to pause.
+Captures and the private QA handoff are under
+`build/diagnostics/handheld-ui-pass3-20261201/`. The preceding launcher mapping
+captures are in the second-pass directory.
+
+### Classic storage and furnace, 2026-12-01
+
+Classic chests and furnaces now use 36-unit cells with 32-unit item art and
+2× headings and counts. Chests keep nine columns, plus the three player
+inventory rows and hotbar. The chest and furnace roots set the dimensions
+of their inherited `common` controls. Pocket and the other Classic panels
+use their existing sizes. Regenerate the container overrides with
+`scripts/build_handheld_containers.py` against this build's vanilla UI.
+
+On the RG34XX-SP at 720×480, injected gamepad input moved between the first
+and last single-chest slots and quick-moved their stacks. The double chest
+displayed all 54 slots and let the player quick-move the emeralds in slot 54.
+The furnace showed its active flame and progress arrow and let the player
+quick-move an iron ingot stack from the output. The raised furnace input
+tooltip and the space above the chest grid keep the headings visible.
+Respawn returned the player to the disposable world.
+Screenshots and the fixture are in
+`build/diagnostics/handheld-ui-pass4-20261201/`.
+
+### World-loading screen, 2026-12-01
+
+The world-loading dialog was 290 units wide with 1× title and tip text.
+`progress_screen.json` widens its loading/conversion instance to 468 units
+and doubles the text and bar heights. The tip has a separate wrapped area,
+and the progress bar uses the original loading-state binding.
+
+The RG34XX-SP captured the enlarged card during a real 720×480 local-world
+load. The earlier card is in `handheld-ui-pass4-20261201/fixture-current.png`
+and the larger version is in `handheld-ui-loading-20261201/` under
+`build/diagnostics/`.
+
+### Experimental surface scale 1.5 with the pack, 2026-12-01
+
+Same device, `MCPE_UI_LAYOUT_SCALE=1.5` (the compat.4 client logs
+`viewport scaling active at 1.500`, surface 480×320).
+
+- With the native pack on top, every 2× layout lands at 3× and overflows the
+  480×320 units: title rows over the skin, pause buttons truncated, Pocket
+  inventory losing its output slot, hotbar row and half its tabs. So the
+  manager's `surface-1.5` variant (`--surface-scale`, wired from
+  `MCPE_UI_LAYOUT_SCALE` in `run_bedrock.sh`) installs **only** the manifest and
+  a 2× hotbar HUD, derived from stock ×2 (40×44 slots, 360×100 Classic row).
+- Measured: hearts 79×7 → 119×10 px; the hotbar keeps all nine slots at the
+  native 3× size. Stock title, world list, pause and Pocket inventory fit at
+  1.5× with gamepad focus working; their text is 12 px instead of the native
+  pack's 16 px and lands on half-pixels.
+- Create New World (Ore UI) now renders at one consistent scale and reflows to
+  the narrow surface. CREATE is reachable, the form scrolls with focus, but
+  descriptions wrap one word per line. One capture showed the view drawn
+  unstretched at 480×320 in a corner for a single frame; it recovered on its
+  own.
+
+Keep it a developer setting: menus get smaller text than the native pack, Ore UI
+is cramped, and touch pointer conversion is still unimplemented.
 
 ## What a mod could still do
 

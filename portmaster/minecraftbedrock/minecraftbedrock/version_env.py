@@ -15,6 +15,7 @@ RECOMMENDATION_RANK = {
     "not_recommended": 0,
     "optional_smoke": 1,
     "newest_tested_no_renderdragon": 2,
+    "legacy_fallback": 2,
     "recommended": 3,
 }
 

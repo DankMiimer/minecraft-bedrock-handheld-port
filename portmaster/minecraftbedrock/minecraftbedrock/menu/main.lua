@@ -15,7 +15,7 @@
 --
 -- Protocol with "Minecraft Bedrock.sh" (all under $MCPE_GAMEDIR/config/):
 --   settings.cfg        key=value, persisted here, parsed by the shell
---   menu_action.txt     line 1 = action (play/download_apk/install/delete/exit),
+--   menu_action.txt     line 1 = action (play/play_horizon/download_apk/install/delete/exit),
 --                       line 2 = argument (version name / apk file name)
 --   install_request.txt apk file names (one per line) for action=install
 --   menu_error.txt      lua traceback if the menu itself crashed
@@ -37,6 +37,10 @@ local STATUS  = os.getenv("MCPE_MENU_STATUS") or ""
 local DOWNLOADER_SUPPORTED = os.getenv("MCPE_DOWNLOADER_SUPPORTED") == "1"
 local DOWNLOADER_SESSION = os.getenv("MCPE_DOWNLOADER_SESSION") == "1"
 local DOWNLOADER_RUNTIME = os.getenv("MCPE_DOWNLOADER_RUNTIME") == "1"
+local HORIZON_STATE = os.getenv("MCPE_MENU_HORIZON") or "0"
+local HORIZON_AVAILABLE = HORIZON_STATE == "1"
+local HORIZON_NEEDS_ASSETS = HORIZON_STATE == "2"
+local HORIZON_INSTALLABLE = os.getenv("MCPE_HORIZON_INSTALLABLE") == "1"
 local EXIT_ON_PLAY = os.getenv("MCPE_MENU_EXIT_ON_PLAY") == "1"
 -- Test hook: exit cleanly (as if the user chose Exit) after N seconds. Used
 -- by remote display tests so the GL context is never hard-killed mid-frame,
@@ -216,8 +220,8 @@ local SCHEMA = {
   },
   {
     key = "handheld_ui", label = "Handheld UI", widget = "toggle",
-    values = {"0", "1"},
-    names  = {"Off", "On"},
+    values = {"1", "0"},
+    names  = {"On", "Off"},
     help   = "Bigger menus, hotbar and inventory. 1.21.51.01 only; ignored on older builds.",
   },
   {
@@ -317,10 +321,10 @@ local backups = {}    -- {name, size}
 local portVersion = ""
 local DOWNLOADS = {
   {code = "971622101", abi = "arm64", title = "Minecraft 1.16.221.01 [ARM64]",
-   desc = "RECOMMENDED | Best small-screen UI and smoothest RG34XXSP build.",
-   warning = "Recommended everyday build for this ARM64 device."},
+   desc = "LEGACY FALLBACK | Older lightweight build; recommended for ARMHF.",
+   warning = "For ARM64, prefer the original 1.21.51.01 with Handheld UI enabled."},
   {code = "972105101", abi = "arm64", title = "Minecraft 1.21.51.01 [ARM64]",
-   desc = "TESTED ORIGINAL | Newest verified no-RenderDragon artifact; smaller UI.",
+   desc = "RECOMMENDED ARM64 | Original artifact with the Handheld UI size fix.",
    warning = "A later Play reupload may use RenderDragon and stutter badly."},
 }
 
@@ -543,6 +547,16 @@ local function mainItems()
     desc = cur and (cur.name .. "  [" .. cur.tag .. "]") or "no version installed",
     disabled = (cur == nil),
   }
+  if HORIZON_AVAILABLE then
+    items[#items + 1] = {id = "play_horizon", title = "Minecraft Rust Edition", icon = "play",
+                         desc = HORIZON_INSTALLABLE and "Horizon | Java Edition | X: update" or "Horizon | Java Edition"}
+  elseif HORIZON_NEEDS_ASSETS then
+    items[#items + 1] = {id = "horizon_assets", title = "Minecraft Rust Edition", icon = "play",
+                         desc = "Engine installed; add 26.3 assets in ports/horizon/resources/"}
+  elseif HORIZON_INSTALLABLE then
+    items[#items + 1] = {id = "install_horizon", title = "Install Horizon (Rust Edition)", icon = "download",
+                         desc = "Download Horizon arm64 engine (WiFi); BYO 26.3 assets"}
+  end
   items[#items + 1] = {
     id = "versions", title = "Versions", icon = "versions",
     desc = #versions .. " installed",
@@ -970,24 +984,13 @@ function love.load()
     if not remembered or (not remembered.trusted and fallback.trusted) then
       settingsVersion = fallback.name
     end
+  elseif HORIZON_AVAILABLE then
+    sel.main = 2
   end
   -- Test hook (like MCPE_MENU_AUTOQUIT): open a given screen at startup so
   -- display tests can capture more than the main menu. Unset in normal use.
   local s = os.getenv("MCPE_MENU_SCREEN")
   if s and sel[s] and s ~= "confirm" then screen = s end
-  if os.getenv("MCPE_REDIRECT_RGDS") == "1" then
-    confirm = {
-      title = "RGDS edition required", back = "main",
-      yesLabel = "Install RGDS edition",
-      lines = {"This device has the RGDS dual display.",
-               "The lightweight standard build does not",
-               "include its dual-screen runtime.",
-               "Download the separate RGDS edition now?"},
-      onYes = function() quitWith("install_rgds") end,
-    }
-    sel.confirm = 2
-    screen = "confirm"
-  end
 end
 
 -- Held D-pad repeat; defined with the input handlers further down, where
@@ -1470,6 +1473,35 @@ local function activate()
     if it.id == "play" then
       local cur = currentVersion()
       if cur then beginLaunch(cur.name) end
+    elseif it.id == "play_horizon" then
+      quitWith("play_horizon")
+    elseif it.id == "horizon_assets" then
+      confirm = {
+        title = "Horizon needs 26.3 assets", back = "main",
+        yesLabel = HORIZON_INSTALLABLE and "Update Horizon engine" or "OK",
+        lines = {"No Minecraft game files are included.",
+                 "Run horizon-prepare or Install_Assets on PC,",
+                 "and place resources/ in ports/horizon/resources/.",
+                 "Saves and resourcepacks stay in ports/horizon/."},
+        onYes = function()
+          if HORIZON_INSTALLABLE then quitWith("update_horizon")
+          else screen = "main"; confirm = nil end
+        end,
+      }
+      sel.confirm = 1
+      screen = "confirm"
+    elseif it.id == "install_horizon" then
+      confirm = {
+        title = "Install Horizon (Rust Edition)", back = "main",
+        yesLabel = "Download & install now",
+        lines = {"Downloads Horizon arm64 engine (WiFi).",
+                 "No game files are included: supply your own",
+                 "Minecraft Java 26.3 assets in ports/horizon/resources/.",
+                 "Existing Bedrock worlds and settings are kept."},
+        onYes = function() quitWith("update_horizon") end,
+      }
+      sel.confirm = 1
+      screen = "confirm"
     elseif it.id == "exit" then
       quitWith("exit")
     elseif it.id == "update" then
@@ -1590,7 +1622,21 @@ local function activate()
 end
 
 local function contextDelete()
-  if screen == "download_other" then
+  if screen == "main" then
+    local it = mainItems()[sel.main]
+    if it and (it.id == "play_horizon" or it.id == "horizon_assets") and HORIZON_INSTALLABLE then
+      confirm = {
+        title = "Update Horizon (Rust Edition)", back = "main",
+        yesLabel = "Yes, update Horizon now",
+        lines = {"Download and install the newest",
+                 "Horizon arm64 package? Needs WiFi.",
+                 "Horizon saves, resources and settings are kept."},
+        onYes = function() quitWith("update_horizon") end,
+      }
+      sel.confirm = 1
+      screen = "confirm"
+    end
+  elseif screen == "download_other" then
     downloadOtherChannel = downloadOtherChannel == "release" and "preview" or "release"
     sel.download_other = 1
   elseif screen == "backup" then
@@ -1715,6 +1761,12 @@ local REPEAT_DELAY, REPEAT_RATE = 0.35, 0.10
 local REPEAT_RAMP, REPEAT_FAST = 1.2, 0.04
 local repeatDir, repeatWait, repeatHeld = nil, 0, 0
 
+local function measuredRawPad(js)
+  local ok, name = pcall(function() return js:getName() end)
+  return os.getenv("MCPE_CFW") == "knulli" and ok and
+         name == "Anbernic RG34XX-SP Controller"
+end
+
 local function heldDirection()
   if love.keyboard.isDown("up") then return "up" end
   if love.keyboard.isDown("down") then return "down" end
@@ -1723,7 +1775,7 @@ local function heldDirection()
     if ok and mapped then
       if js:isGamepadDown("dpup") then return "up" end
       if js:isGamepadDown("dpdown") then return "down" end
-    else
+    elseif measuredRawPad(js) then
       local hatOk, dir = pcall(function() return js:getHat(1) end)
       if hatOk and type(dir) == "string" then
         if dir:find("u", 1, true) then return "up" end
@@ -1780,7 +1832,7 @@ end
 -- otherwise one press would generate both raw and mapped callbacks.
 local function needsRawPadFallback(joystick)
   local ok, mapped = pcall(function() return joystick:isGamepad() end)
-  return not ok or not mapped
+  return measuredRawPad(joystick) and (not ok or not mapped)
 end
 
 function love.joystickpressed(joystick, button)
