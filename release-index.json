@@ -2,43 +2,63 @@
   "schema": 2,
   "releases": [
     {
+      "edition": "horizon.aarch64",
+      "channel": "stable",
+      "version": "2.1.0",
+      "asset": "horizon-aarch64-v2.1.0.zip",
+      "url": "https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.1.0/horizon-aarch64-v2.1.0.zip",
+      "sha256": "429ff20cedc9a306d805c1fabca021b6aae47434155fdd32a8e1e7361ab1b22c",
+      "size": 30880025,
+      "minimum_updater": 2
+    },
+    {
+      "edition": "horizon.aarch64",
+      "channel": "testing",
+      "version": "2.1.0",
+      "asset": "horizon-aarch64-v2.1.0.zip",
+      "url": "https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.1.0/horizon-aarch64-v2.1.0.zip",
+      "sha256": "429ff20cedc9a306d805c1fabca021b6aae47434155fdd32a8e1e7361ab1b22c",
+      "size": 30880025,
+      "minimum_updater": 2
+    },
+    {
       "edition": "minecraftbedrock.rgds",
       "channel": "stable",
-      "version": "2.0.1",
-      "asset": "minecraftbedrock-rgds-v2.0.1.zip",
-      "url": "https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.0.1/minecraftbedrock-rgds-v2.0.1.zip",
-      "sha256": "f64c2ddb02679d87584825da60d44226921bb3aa42aab18645fe0d9d07af1ada",
-      "size": 6265076,
+      "version": "2.1.0",
+      "asset": "minecraftbedrock-rgds-v2.1.0.zip",
+      "url": "https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.1.0/minecraftbedrock-rgds-v2.1.0.zip",
+      "sha256": "4956fcd2db3d77a578383811843f678390251f82a438beb3439bb6bedeea3988",
+      "size": 6343087,
       "minimum_updater": 2
     },
     {
       "edition": "minecraftbedrock.rgds",
       "channel": "testing",
-      "version": "2.0.1",
-      "asset": "minecraftbedrock-rgds-v2.0.1.zip",
-      "url": "https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.0.1/minecraftbedrock-rgds-v2.0.1.zip",
-      "sha256": "f64c2ddb02679d87584825da60d44226921bb3aa42aab18645fe0d9d07af1ada",
-      "size": 6265076,
+      "version": "2.1.0",
+      "asset": "minecraftbedrock-rgds-v2.1.0.zip",
+      "url": "https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.1.0/minecraftbedrock-rgds-v2.1.0.zip",
+      "sha256": "4956fcd2db3d77a578383811843f678390251f82a438beb3439bb6bedeea3988",
+      "size": 6343087,
       "minimum_updater": 2
     },
     {
       "edition": "minecraftbedrock.standard",
       "channel": "stable",
-      "version": "2.0.1",
-      "asset": "minecraftbedrock-standard-v2.0.1.zip",
-      "url": "https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.0.1/minecraftbedrock-standard-v2.0.1.zip",
-      "sha256": "a7a131cfca013fc38bebe8b0e810220f9df0a27b8f9a9f48d4ab508b8c527099",
-      "size": 12470278,
+      "version": "2.1.0",
+      "asset": "minecraftbedrock-standard-v2.1.0.zip",
+      "url": "https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.1.0/minecraftbedrock-standard-v2.1.0.zip",
+      "sha256": "106a8a5b3085d2104a17123768325ecb05ee15112096ca929a34e7f975ae4592",
+      "size": 13355996,
       "minimum_updater": 2
     },
     {
       "edition": "minecraftbedrock.standard",
       "channel": "testing",
-      "version": "2.0.1",
-      "asset": "minecraftbedrock-standard-v2.0.1.zip",
-      "url": "https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.0.1/minecraftbedrock-standard-v2.0.1.zip",
-      "sha256": "a7a131cfca013fc38bebe8b0e810220f9df0a27b8f9a9f48d4ab508b8c527099",
-      "size": 12470278,
+      "version": "2.1.0",
+      "asset": "minecraftbedrock-standard-v2.1.0.zip",
+      "url": "https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.1.0/minecraftbedrock-standard-v2.1.0.zip",
+      "sha256": "106a8a5b3085d2104a17123768325ecb05ee15112096ca929a34e7f975ae4592",
+      "size": 13355996,
       "minimum_updater": 2
     }
   ]
