@@ -32,7 +32,7 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
 PYTHON_TAG="python3.11"
-PYTHON_ASSET="python3.11.16-cp311-cp311-manylinux2014_x86_64.AppImage"
+PYTHON_ASSET="python3.11.17-cp311-cp311-manylinux2014_x86_64.AppImage"
 PYTHON_URL="https://github.com/niess/python-appimage/releases/download/${PYTHON_TAG}/${PYTHON_ASSET}"
 APPIMAGETOOL_URL="https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
 
@@ -164,6 +164,8 @@ chmod +x "$WORK/tool/appimagetool"
 # well, which is the AppDir's name, and doing both in one place destroys it.
 (cd "$WORK/tool" && ./appimagetool --appimage-extract >/dev/null)
 mkdir -p "$OUT"
+chmod -R a+rX "$APPDIR"
+chmod a+rx "$APPDIR/AppRun"
 TARGET="$OUT/mcbedrock-get-linux-x86_64-v${VERSION}.AppImage"
 # ARCH is required when appimagetool cannot infer it from the AppDir.
 ARCH=x86_64 "$WORK/tool/squashfs-root/AppRun" "$APPDIR" "$TARGET" >/dev/null
