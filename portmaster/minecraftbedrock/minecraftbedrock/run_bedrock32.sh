@@ -1,5 +1,5 @@
 #!/bin/bash
-# Launch the 32-bit (armhf) mcpelauncher client directly on KMS/DRM.
+# Launch the native SDL3 client (armhf, or the opt-in aarch64 prototype).
 # This is the R36S-class path (RK3326/RK3566 with a real /dev/dri): the armhf
 # client statically links SDL3 with a kmsdrm driver, so no Weston/crusty stack
 # is needed. Launch recipe from ImpressiveStay's R36S mcpe_launcher port
@@ -27,16 +27,24 @@ source "$GAMEDIR/lib/watchdog.sh" || {
   echo "Missing startup watchdog helpers."
   exit 1
 }
+source "$GAMEDIR/lib/controls.sh" || exit 1
+source "$GAMEDIR/lib/frame_metrics.sh" || exit 1
+mcpe_frame_metrics_begin
 MCVER="${MCVER_OVERRIDE:?no version selected}"
 DATA_ROOT="${MCPE_DATA_ROOT_OVERRIDE:-$GAMEDIR/profiles/default}"
 DATA_DIR="$DATA_ROOT/mcpelauncher"
-BIN="$GAMEDIR/bin32/mcpelauncher-client"
+SDL_CLIENT_ABI="${MCPE_SDL_CLIENT_ABI:-armhf}"
+case "$SDL_CLIENT_ABI" in
+  armhf) GAME_ABI=armeabi-v7a; BIN="$GAMEDIR/bin32/mcpelauncher-client" ;;
+  arm64) GAME_ABI=arm64-v8a; BIN="$GAMEDIR/bin-sdl3/mcpelauncher-client" ;;
+  *) echo "Unsupported SDL client ABI: $SDL_CLIENT_ABI"; exit 1 ;;
+esac
 LOG="$GAMEDIR/weston_launch.log"
 ESUDO="${ESUDO:-}"
 
 # A second client makes sway tile both windows and exhausts the small R36S
 # memory/CPU budget.  Keep the lock descriptor open for this launch's lifetime.
-INSTANCE_LOCK="${MCPE_INSTANCE_LOCK:-/tmp/minecraftbedrock-armhf.lock}"
+INSTANCE_LOCK="${MCPE_INSTANCE_LOCK:-/tmp/minecraftbedrock-sdl-$SDL_CLIENT_ABI.lock}"
 if command -v flock >/dev/null 2>&1; then
   exec 9>"$INSTANCE_LOCK"
   if ! flock -n 9; then
@@ -45,8 +53,8 @@ if command -v flock >/dev/null 2>&1; then
   fi
 fi
 
-[ -f "$GAMEDIR/versions/$MCVER/lib/armeabi-v7a/libminecraftpe.so" ] || {
-  echo "version $MCVER has no 32-bit (armeabi-v7a) libraries"
+[ -f "$GAMEDIR/versions/$MCVER/lib/$GAME_ABI/libminecraftpe.so" ] || {
+  echo "version $MCVER has no $GAME_ABI libraries"
   exit 1
 }
 
@@ -128,12 +136,32 @@ restore_performance_mode() {
   PERFORMANCE_ACTIVE=0
 }
 
+HANDOFF_WATCH_PID=""
+LAUNCH_PID=""
+CLEANED_UP=0
 cleanup() {
+  [ "$CLEANED_UP" = 0 ] || return 0
+  CLEANED_UP=1
+  if [ -n "$HANDOFF_WATCH_PID" ]; then
+    kill "$HANDOFF_WATCH_PID" 2>/dev/null || true
+    wait "$HANDOFF_WATCH_PID" 2>/dev/null || true
+  fi
+  if [ -n "$LAUNCH_PID" ]; then
+    kill "$LAUNCH_PID" 2>/dev/null || true
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+      kill -0 "$LAUNCH_PID" 2>/dev/null || break
+      sleep 0.1
+    done
+    kill -KILL "$LAUNCH_PID" 2>/dev/null || true
+    wait "$LAUNCH_PID" 2>/dev/null || true
+    mcpe_watchdog_stop
+  fi
   if [ -n "${MCPE_MENU_HANDOFF_PID:-}" ]; then
     kill "$MCPE_MENU_HANDOFF_PID" 2>/dev/null || true
   fi
   restore_performance_mode
   start_frontend
+  mcpe_frame_metrics_finish
 }
 trap cleanup EXIT
 trap 'exit 130' INT
@@ -158,8 +186,10 @@ enable_performance_mode
 export OPENSSL_armcap=0
 export MALLOC_CHECK_=0
 # Mesa knobs are inert on closed-blob devices, needed on Panfrost ones.
-export MESA_GL_VERSION_OVERRIDE=2.0
-export MESA_GLES_VERSION_OVERRIDE=2.0
+if [ "$SDL_CLIENT_ABI" = armhf ]; then
+  export MESA_GL_VERSION_OVERRIDE=2.0
+  export MESA_GLES_VERSION_OVERRIDE=2.0
+fi
 export LIBGL_ES=2
 export vblank_mode=0
 export SDL_RENDER_VSYNC=0
@@ -167,7 +197,7 @@ export SDL_VIDEO_KMSDRM_DOUBLE_BUFFER=1
 export MESA_GLSL_CACHE_DISABLE=0
 export MESA_GLSL_CACHE_DIR="$GAMEDIR/.mesa_cache"
 mkdir -p "$GAMEDIR/.mesa_cache"
-export PAN_MESA_DEBUG=noaff,deqp
+if [ "$SDL_CLIENT_ABI" = armhf ]; then export PAN_MESA_DEBUG=noaff,deqp; fi
 # 32-bit path targets <=1GB devices: give memory back to the OS aggressively.
 export MALLOC_MMAP_THRESHOLD_=131072
 export MALLOC_TRIM_THRESHOLD_=131072
@@ -226,31 +256,29 @@ fi
 # Controller: prefer the mapping returned by PortMaster's get_controls.  Some
 # CFW releases only populate SDL_GAMECONTROLLERCONFIG_FILE, so also import its
 # non-comment mappings into the environment understood by the bundled SDL.
-if [ -z "${sdl_controllerconfig:-}" ] &&
-   [ -n "${SDL_GAMECONTROLLERCONFIG_FILE:-}" ] &&
-   [ -s "$SDL_GAMECONTROLLERCONFIG_FILE" ]; then
-  sdl_controllerconfig="$(awk 'NF && $1 !~ /^#/' "$SDL_GAMECONTROLLERCONFIG_FILE")"
-fi
-if [ -n "${sdl_controllerconfig:-}" ]; then
-  export SDL_GAMECONTROLLERCONFIG="$sdl_controllerconfig"
-  echo "Loaded the PortMaster controller mapping."
-else
-  echo "WARNING: PortMaster supplied no SDL controller mapping; using SDL defaults."
-fi
+mcpe_prepare_controls || { echo "ERROR: cannot prepare controller mappings."; exit 1; }
+echo "Controller mapping source: $MCPE_CONTROLLER_MAPPING_SOURCE"
 
 # Prefer the firmware's matching-ABI runtime over optional bundled fallbacks.
 # In particular, a Bookworm libgcc/libm placed before Ubuntu 19.10's glibc
 # makes an otherwise compatible R36S client fail with a GLIBC_2.34 error.
-export LD_LIBRARY_PATH="$GAMEDIR/versions/$MCVER/lib/armeabi-v7a:$GAMEDIR/versions/$MCVER/lib/native/armeabi-v7a:$GAMEDIR/bin32/lib/armeabi-v7a:$GAMEDIR/lib32/armeabi-v7a:/usr/local/lib/arm-linux-gnueabihf:/usr/lib/arm-linux-gnueabihf:/lib/arm-linux-gnueabihf:$GAMEDIR/lib32/armhf-system:/usr/lib32:/lib32:/usr/lib:/lib"
+export LD_LIBRARY_PATH="$GAMEDIR/versions/$MCVER/lib/armeabi-v7a:$GAMEDIR/versions/$MCVER/lib/native/armeabi-v7a:$GAMEDIR/bin32/lib/armeabi-v7a:/usr/local/lib/arm-linux-gnueabihf:/usr/lib/arm-linux-gnueabihf:/lib/arm-linux-gnueabihf:/usr/lib32:/lib32:/usr/lib:/lib:$GAMEDIR/lib32/armeabi-v7a"
+if [ "$SDL_CLIENT_ABI" = armhf ]; then
+  export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:$GAMEDIR/lib32/optional"
+fi
+if [ "$SDL_CLIENT_ABI" = arm64 ]; then
+  export LD_LIBRARY_PATH="$GAMEDIR/versions/$MCVER/lib/$GAME_ABI:$GAMEDIR/versions/$MCVER/lib/native/$GAME_ABI:$GAMEDIR/libs.aarch64:${LD_LIBRARY_PATH_SYSTEM:-/usr/lib:/lib}"
+fi
 
 # Data layout: same profile scheme as the 64-bit path, so a version's worlds
 # and settings are identical regardless of which client ran it.
 export XDG_DATA_HOME="$DATA_ROOT"
 export MCPELAUNCHER_DATA_DIR="$DATA_DIR"
 mkdir -p "$DATA_DIR/games/com.mojang"
-# mcpelauncher hardcodes ~/.local/share/mcpelauncher in places.
-mkdir -p "${HOME:-/root}/.local/share"
-ln -sfn "$DATA_DIR" "${HOME:-/root}/.local/share/mcpelauncher"
+# Keep fallback HOME paths inside this profile instead of replacing a user's
+# existing ~/.local/share/mcpelauncher. XDG_DATA_HOME is the launcher's data root.
+export HOME="$DATA_ROOT/home"
+mkdir -p "$HOME" || exit 1
 
 SETTINGS="$DATA_DIR/mcpelauncher-client-settings.txt"
 mkdir -p "$(dirname "$SETTINGS")"
@@ -385,6 +413,8 @@ if [ "$SDL_VIDEODRIVER" = kmsdrm ]; then
     fi
   fi
 
+fi
+if [ "$SDL_VIDEODRIVER" = kmsdrm ] && [ "$SDL_CLIENT_ABI" = armhf ]; then
   # --- GL stack diagnostics (armhf EGL/GLES) ----------------------------------
   # "Can't load EGL/GL library on window creation" = SDL could not dlopen a
   # 32-bit libEGL.so.1 / libGLESv2.so.2. Distinguish "missing" from "present but
@@ -451,7 +481,7 @@ if [ "$SDL_VIDEODRIVER" = kmsdrm ]; then
   if [ -n "$MALI_GBM" ] && [ "${MCPE_GL_DRIVER:-auto}" != mesa ]; then
     echo "  Mali GBM blob found: $MALI_GBM"
     echo "  -> preferring system GL libs over bundled Mesa gbm"
-    export LD_LIBRARY_PATH="$GAMEDIR/versions/$MCVER/lib/armeabi-v7a:$GAMEDIR/versions/$MCVER/lib/native/armeabi-v7a:$GAMEDIR/bin32/lib/armeabi-v7a:/usr/lib/arm-linux-gnueabihf:/lib/arm-linux-gnueabihf:$GAMEDIR/lib32/armeabi-v7a:$GAMEDIR/lib32/armhf-system:/usr/lib32:/lib32:/usr/lib:/lib"
+    export LD_LIBRARY_PATH="$GAMEDIR/versions/$MCVER/lib/armeabi-v7a:$GAMEDIR/versions/$MCVER/lib/native/armeabi-v7a:$GAMEDIR/bin32/lib/armeabi-v7a:/usr/lib/arm-linux-gnueabihf:/lib/arm-linux-gnueabihf:/usr/lib32:/lib32:/usr/lib:/lib:$GAMEDIR/lib32/armeabi-v7a:$GAMEDIR/lib32/optional"
     export SDL_VIDEO_EGL_DRIVER="$MALI_GBM"
     export SDL_VIDEO_GL_DRIVER="$MALI_GBM"
     echo "  SDL_VIDEO_EGL_DRIVER=$MALI_GBM"
@@ -498,12 +528,12 @@ fi
   printf 'sway=%q\n' "$SWAY_MODE"
   printf 'needs_privilege=%q\n' "$NEEDS_PRIVILEGE"
   printf 'game_binary=%q\n' "$BIN"
-  printf 'game_library=%q\n' "$GAMEDIR/versions/$MCVER/lib/armeabi-v7a/libminecraftpe.so"
-} >"$GAMEDIR/logs/runtime-armhf.env"
+  printf 'game_library=%q\n' "$GAMEDIR/versions/$MCVER/lib/$GAME_ABI/libminecraftpe.so"
+} >"$GAMEDIR/logs/runtime-$SDL_CLIENT_ABI.env"
 
-echo "=== launching 32-bit: version=$MCVER sdl=$SDL_VIDEODRIVER ==="
+echo "=== launching SDL3 $SDL_CLIENT_ABI: version=$MCVER sdl=$SDL_VIDEODRIVER ==="
 mcpe_stage client-exec
-mcpe_report_set launch "abi=armhf sdl_video=$SDL_VIDEODRIVER sdl_audio=${SDL_AUDIODRIVER:-alsa} alsoft=${ALSOFT_DRIVERS:-default} panel=${NATIVE_MODE:-unknown} privileged=$NEEDS_PRIVILEGE"
+mcpe_report_set launch "abi=$SDL_CLIENT_ABI sdl_video=$SDL_VIDEODRIVER sdl_audio=${SDL_AUDIODRIVER:-alsa} alsoft=${ALSOFT_DRIVERS:-default} panel=${NATIVE_MODE:-unknown} privileged=$NEEDS_PRIVILEGE"
 mcpe_report_print
 # Start with an empty log so a readiness marker from the previous launch can
 # never end a handoff early. The client appends to it below on every backend.
@@ -557,7 +587,8 @@ if [ "$SWAY_MODE" = 1 ] && command -v swaymsg >/dev/null 2>&1; then
       attempts=$((attempts + 1))
       sleep 0.1
     done
-  ) &
+  ) 9>&- &
+  HANDOFF_WATCH_PID=$!
 elif [ -n "${MCPE_MENU_HANDOFF_PID:-}" ]; then
   # Direct KMS needs the display itself, so it cannot overlap the menu surface.
   kill "$MCPE_MENU_HANDOFF_PID" 2>/dev/null || true
@@ -577,9 +608,9 @@ LAUNCH_PID=$!
 mcpe_watchdog_start "$LAUNCH_PID" "$LOG"
 wait "$LAUNCH_PID"
 status="$?"
+LAUNCH_PID=""
 mcpe_watchdog_stop
 
-[ -n "${GPTOKEYB:-}" ] && $ESUDO killall -9 gptokeyb 2>/dev/null
+# PortMaster's pm_finish owns controller-helper finalization in the parent.
 echo "--- exit: $status ---"
-cleanup
 exit "$status"

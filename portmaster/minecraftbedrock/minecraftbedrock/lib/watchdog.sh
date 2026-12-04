@@ -212,7 +212,9 @@ mcpe_watchdog_start() {
     echo "Startup watchdog: disabled by configuration."
     return 0
   fi
-  mcpe_watchdog_body "$1" "$2" &
+  # A watchdog's sleeping child must not keep the launcher's instance lock
+  # alive after the game exits, or an immediate relaunch is refused.
+  mcpe_watchdog_body "$1" "$2" 9>&- &
   mcpe_watchdog_pid=$!
 }
 

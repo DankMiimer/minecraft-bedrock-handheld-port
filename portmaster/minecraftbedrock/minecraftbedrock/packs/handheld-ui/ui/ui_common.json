@@ -1,0 +1,125 @@
+{
+  "namespace": "common",
+  "highlight_slot": {
+    "texture": "textures/ui/selected_hotbar_slot",
+    "size": ["100% + 4px", "100% + 4px"],
+    "alpha": 1,
+    "color": [1, 1, 0.4],
+    "layer": 6
+  },
+  "item_text_label": {
+    "font_scale_factor": 2
+  },
+  "handheld_hover_text": {
+    "type": "panel",
+    "size": ["100%cm", "100%cm"],
+    "anchor_from": "top_middle",
+    "anchor_to": "bottom_middle",
+    "$hh_hover_text_offset|default": [0, -2],
+    "offset": "$hh_hover_text_offset",
+    "layer": 30,
+    "allow_clipping": false,
+    "controls": [
+      {
+        "text": {
+          "type": "label",
+          "size": ["default", "default"],
+          "text": "#text",
+          "localize": false,
+          "font_scale_factor": 2,
+          "shadow": true,
+          "color": [1, 1, 1],
+          "layer": 2,
+          "allow_clipping": false,
+          "bindings": [
+            {
+              "binding_type": "collection",
+              "binding_collection_name": "$item_collection_name",
+              "binding_name": "$hover_text_binding_name",
+              "binding_name_override": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "background": {
+          "type": "image",
+          "texture": "textures/ui/purpleBorder",
+          "size": ["100%sm + 12px", "100%sm + 10px"],
+          "alpha": 0.94,
+          "layer": 1,
+          "allow_clipping": false,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "text",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(not (#text = ''))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "highlight_slot_panel/highlight": {
+    "controls": [
+      {
+        "hover_text@common.handheld_hover_text": {
+          "$hover_text_binding_name|default": "#hover_text"
+        }
+      }
+    ]
+  },
+  "item_panel_image": {
+    "size": ["100%c + 16px", "100%c + 16px"]
+  },
+  "container_item": {
+    "$hh_classic_slot_size|default": [18, 18],
+    "size": "$hh_classic_slot_size"
+  },
+  "stack_count_label": {
+    "$hh_classic_text_scale|default": 1,
+    "font_scale_factor": "$hh_classic_text_scale"
+  },
+  "close_button": {
+    "$hh_classic_close_size|default": [21, 21],
+    "size": "$hh_classic_close_size"
+  },
+  "hotbar_grid_template": {
+    "$hh_classic_hotbar_size|default": [162, 18],
+    "$hh_classic_hotbar_offset|default": [0, -5],
+    "size": "$hh_classic_hotbar_size",
+    "offset": "$hh_classic_hotbar_offset"
+  },
+  "pocket_hotbar_panel": {
+    "$hh_pocket_hotbar_panel_size|default": [260, 36],
+    "size": "$hh_pocket_hotbar_panel_size"
+  },
+  "pocket_hotbar_panel/hotbar_grid": {
+    "$hh_pocket_hotbar_grid_size|default": [252, 28],
+    "$hh_pocket_hotbar_grid_item|default": "common.pocket_ui_container_item",
+    "size": "$hh_pocket_hotbar_grid_size",
+    "grid_item_template": "$hh_pocket_hotbar_grid_item"
+  },
+  "inventory_panel": {
+    "$hh_classic_inventory_panel_size|default": [88, 83],
+    "size": "$hh_classic_inventory_panel_size"
+  },
+  "inventory_panel/inventory_grid": {
+    "$hh_classic_inventory_grid_size|default": [162, 54],
+    "$hh_classic_inventory_grid_offset|default": [0, -26],
+    "size": "$hh_classic_inventory_grid_size",
+    "offset": "$hh_classic_inventory_grid_offset"
+  },
+  "inventory_panel_bottom_half_with_label": {
+    "$hh_classic_inventory_section_size|default": ["100%", 93],
+    "size": "$hh_classic_inventory_section_size"
+  },
+  "inventory_panel_bottom_half_with_label/inventory_label": {
+    "$hh_classic_inventory_label_offset|default": [7, 3],
+    "$hh_classic_text_scale|default": 1,
+    "offset": "$hh_classic_inventory_label_offset",
+    "font_scale_factor": "$hh_classic_text_scale"
+  }
+}

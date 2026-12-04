@@ -1,0 +1,1015 @@
+{
+  "namespace": "crafting",
+  "item_renderer": {
+    "$hh_item_renderer_size|default": [
+      16,
+      16
+    ],
+    "size": "$hh_item_renderer_size"
+  },
+  "icon_image": {
+    "$hh_icon_image_size|default": [
+      17,
+      17
+    ],
+    "size": "$hh_icon_image_size"
+  },
+  "tab_content/tab_content_search_bar_panel": {
+    "$hh_tab_content_tab_content_search_bar_panel_size|default": [
+      "100% - 12px",
+      "100% - 12px"
+    ],
+    "size": "$hh_tab_content_tab_content_search_bar_panel_size"
+  },
+  "tab_content/tab_content_search_bar_panel/vertical_padding_1": {
+    "$hh_tab_content_tab_content_search_bar_panel_vertical_padding_1_size|default": [
+      0,
+      2
+    ],
+    "size": "$hh_tab_content_tab_content_search_bar_panel_vertical_padding_1_size"
+  },
+  "tab_content/tab_content_search_bar_panel/creative_label_and_filter_toggle_holder": {
+    "$hh_tab_content_tab_content_search_bar_panel_creative_label_and_filter_toggle_holder_size|default": [
+      "100% + 1px",
+      10
+    ],
+    "size": "$hh_tab_content_tab_content_search_bar_panel_creative_label_and_filter_toggle_holder_size"
+  },
+  "tab_content/tab_content_search_bar_panel/creative_label_and_filter_toggle_holder/padding_1": {
+    "$hh_tab_content_tab_content_search_bar_panel_creative_label_and_filter_toggle_holder_padding_1_size|default": [
+      3,
+      0
+    ],
+    "size": "$hh_tab_content_tab_content_search_bar_panel_creative_label_and_filter_toggle_holder_padding_1_size"
+  },
+  "tab_content/tab_content_search_bar_panel/creative_label_and_filter_toggle_holder/padding_2": {
+    "$hh_tab_content_tab_content_search_bar_panel_creative_label_and_filter_toggle_holder_padding_2_size|default": [
+      2,
+      0
+    ],
+    "size": "$hh_tab_content_tab_content_search_bar_panel_creative_label_and_filter_toggle_holder_padding_2_size"
+  },
+  "tab_content/tab_content_search_bar_panel/creative_label_and_filter_toggle_holder/filter_toggle_holder/filter_toggle": {
+    "$hh_tab_content_tab_content_search_bar_panel_creative_label_and_filter_toggle_holder_filter_toggle_holder_filter_toggle_offset|default": [
+      1,
+      -1
+    ],
+    "offset": "$hh_tab_content_tab_content_search_bar_panel_creative_label_and_filter_toggle_holder_filter_toggle_holder_filter_toggle_offset"
+  },
+  "tab_content/tab_content_search_bar_panel/vertical_padding_2": {
+    "$hh_tab_content_tab_content_search_bar_panel_vertical_padding_2_size|default": [
+      0,
+      1
+    ],
+    "size": "$hh_tab_content_tab_content_search_bar_panel_vertical_padding_2_size"
+  },
+  "tab_content/tab_content_search_bar_panel/search_and_filter_panel": {
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_size|default": [
+      "100% + 1px",
+      16
+    ],
+    "size": "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_size"
+  },
+  "tab_content/tab_content_search_bar_panel/search_and_filter_panel/text_edit_control": {
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_text_edit_box_label_size|default": [
+      "default",
+      10
+    ],
+    "$text_edit_box_label_size": "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_text_edit_box_label_size",
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_text_edit_box_label_offset|default": [
+      10,
+      0
+    ],
+    "$text_edit_box_label_offset": "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_text_edit_box_label_offset",
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_text_clear_button_size|default": [
+      15,
+      15
+    ],
+    "$text_clear_button_size": "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_text_clear_button_size",
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_text_clear_button_offset|default": [
+      2,
+      0
+    ],
+    "$text_clear_button_offset": "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_text_clear_button_offset",
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_magnifying_glass_size|default": [
+      8,
+      8
+    ],
+    "$magnifying_glass_size": "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_magnifying_glass_size",
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_magnifying_glass_offset|default": [
+      0,
+      -0.5
+    ],
+    "$magnifying_glass_offset": "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_magnifying_glass_offset",
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_font_size|default": "normal",
+    "$font_size": "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_font_size"
+  },
+  "tab_content/tab_content_search_bar_panel/search_and_filter_panel/padding_1": {
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_padding_1_size|default": [
+      1,
+      0
+    ],
+    "size": "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_padding_1_size"
+  },
+  "tab_content/tab_content_search_bar_panel/search_and_filter_panel/filter_toggle_holder/filter_toggle": {
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_filter_toggle_holder_filter_toggle_offset|default": [
+      1,
+      0
+    ],
+    "offset": "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_filter_toggle_holder_filter_toggle_offset"
+  },
+  "tab_content/tab_content_search_bar_panel/vertical_padding_3": {
+    "$hh_tab_content_tab_content_search_bar_panel_vertical_padding_3_size|default": [
+      0,
+      2
+    ],
+    "size": "$hh_tab_content_tab_content_search_bar_panel_vertical_padding_3_size"
+  },
+  "crafting_label": {
+    "$hh_crafting_label_font_scale_factor|default": 1,
+    "font_scale_factor": "$hh_crafting_label_font_scale_factor"
+  },
+  "item_overlay_image": {
+    "$hh_item_overlay_image_size|default": [
+      7,
+      7
+    ],
+    "size": "$hh_item_overlay_image_size",
+    "$hh_item_overlay_image_offset|default": [
+      -1,
+      -1
+    ],
+    "offset": "$hh_item_overlay_image_offset"
+  },
+  "inventory_container_item/container_item_lock_overlay": {
+    "$hh_inventory_container_item_container_item_lock_overlay_offset|default": [
+      1,
+      1
+    ],
+    "offset": "$hh_inventory_container_item_container_item_lock_overlay_offset"
+  },
+  "grid_item_for_recipe_book": {
+    "$hh_grid_item_for_recipe_book_scrolling_grid_item_size|default": [
+      18,
+      18
+    ],
+    "$scrolling_grid_item_size|default": "$hh_grid_item_for_recipe_book_scrolling_grid_item_size"
+  },
+  "scroll_grid_panel": {
+    "$hh_scroll_grid_panel_size|default": [
+      "100%",
+      "100%c + 2px"
+    ],
+    "size": "$hh_scroll_grid_panel_size"
+  },
+  "creative_label": {
+    "$hh_creative_label_size|default": [
+      "100%",
+      10
+    ],
+    "size": "$hh_creative_label_size",
+    "$hh_creative_label_font_scale_factor|default": 1,
+    "font_scale_factor": "$hh_creative_label_font_scale_factor"
+  },
+  "filter_toggle": {
+    "$hh_filter_toggle_size|default": [
+      29,
+      17
+    ],
+    "size": "$hh_filter_toggle_size"
+  },
+  "help_button": {
+    "$hh_help_button_size|default": [
+      15,
+      15
+    ],
+    "size": "$hh_help_button_size"
+  },
+  "recipe_inventory_screen_content/content_stack_panel": {
+    "$hh_recipe_inventory_screen_content_content_stack_panel_size|default": [
+      326,
+      166
+    ],
+    "size": "$hh_recipe_inventory_screen_content_content_stack_panel_size"
+  },
+  "recipe_inventory_screen_content/content_stack_panel/center_fold": {
+    "$hh_recipe_inventory_screen_content_content_stack_panel_center_fold_size|default": [
+      4,
+      166
+    ],
+    "size": "$hh_recipe_inventory_screen_content_content_stack_panel_center_fold_size"
+  },
+  "recipe_inventory_screen_content/content_stack_panel/survival_padding": {
+    "$hh_recipe_inventory_screen_content_content_stack_panel_survival_padding_size|default": [
+      75,
+      "100%"
+    ],
+    "size": "$hh_recipe_inventory_screen_content_content_stack_panel_survival_padding_size"
+  },
+  "recipe_inventory_screen_content/content_stack_panel/player_inventory": {
+    "$hh_recipe_inventory_screen_content_content_stack_panel_player_inventory_size|default": [
+      176,
+      166
+    ],
+    "size": "$hh_recipe_inventory_screen_content_content_stack_panel_player_inventory_size"
+  },
+  "recipe_book/tab_navigation_panel": {
+    "$hh_recipe_book_tab_navigation_panel_size|default": [
+      146,
+      23
+    ],
+    "size": "$hh_recipe_book_tab_navigation_panel_size"
+  },
+  "recipe_book/gamepad_helper_bumpers": {
+    "$hh_recipe_book_gamepad_helper_bumpers_size|default": [
+      146,
+      16
+    ],
+    "size": "$hh_recipe_book_gamepad_helper_bumpers_size"
+  },
+  "tab_navigation_panel_layout": {
+    "$hh_tab_navigation_panel_layout_size|default": [
+      "100%",
+      27
+    ],
+    "size": "$hh_tab_navigation_panel_layout_size"
+  },
+  "empty_tab_panel": {
+    "$hh_empty_tab_panel_size|default": [
+      24,
+      25
+    ],
+    "size": "$hh_empty_tab_panel_size"
+  },
+  "tab_navigation_panel_layout/navigation_tabs/content/construction_tab_panel": {
+    "$hh_tab_navigation_panel_layout_navigation_tabs_content_construction_tab_panel_size|default": [
+      25,
+      "100%"
+    ],
+    "size": "$hh_tab_navigation_panel_layout_navigation_tabs_content_construction_tab_panel_size"
+  },
+  "tab_navigation_panel_layout/navigation_tabs/content/equipment_tab_panel": {
+    "$hh_tab_navigation_panel_layout_navigation_tabs_content_equipment_tab_panel_size|default": [
+      25,
+      "100%"
+    ],
+    "size": "$hh_tab_navigation_panel_layout_navigation_tabs_content_equipment_tab_panel_size"
+  },
+  "tab_navigation_panel_layout/navigation_tabs/content/items_tab_panel": {
+    "$hh_tab_navigation_panel_layout_navigation_tabs_content_items_tab_panel_size|default": [
+      25,
+      "100%"
+    ],
+    "size": "$hh_tab_navigation_panel_layout_navigation_tabs_content_items_tab_panel_size"
+  },
+  "tab_navigation_panel_layout/navigation_tabs/content/nature_tab_panel": {
+    "$hh_tab_navigation_panel_layout_navigation_tabs_content_nature_tab_panel_size|default": [
+      25,
+      "100%"
+    ],
+    "size": "$hh_tab_navigation_panel_layout_navigation_tabs_content_nature_tab_panel_size"
+  },
+  "tab_navigation_panel_layout/navigation_tabs/content/search_tab_holder": {
+    "$hh_tab_navigation_panel_layout_navigation_tabs_content_search_tab_holder_size|default": [
+      25,
+      "100%"
+    ],
+    "size": "$hh_tab_navigation_panel_layout_navigation_tabs_content_search_tab_holder_size"
+  },
+  "armor_overlay": {
+    "$hh_armor_overlay_armor_overlay_size|default": [
+      16,
+      16
+    ],
+    "$armor_overlay_size|default": "$hh_armor_overlay_armor_overlay_size"
+  },
+  "offhand_overlay": {
+    "$hh_offhand_overlay_offhand_overlay_size|default": [
+      16,
+      16
+    ],
+    "$offhand_overlay_size|default": "$hh_offhand_overlay_offhand_overlay_size"
+  },
+  "player_armor_panel": {
+    "$hh_player_armor_panel_size|default": [
+      88,
+      83
+    ],
+    "size": "$hh_player_armor_panel_size"
+  },
+  "player_armor_panel/player_bg": {
+    "$hh_player_armor_panel_player_bg_size|default": [
+      52,
+      70
+    ],
+    "size": "$hh_player_armor_panel_player_bg_size",
+    "$hh_player_armor_panel_player_bg_offset|default": [
+      26,
+      8
+    ],
+    "offset": "$hh_player_armor_panel_player_bg_offset"
+  },
+  "player_armor_panel/player_bg/player_renderer_panel": {
+    "$hh_player_armor_panel_player_bg_player_renderer_panel_size|default": [
+      30,
+      30
+    ],
+    "size": "$hh_player_armor_panel_player_bg_player_renderer_panel_size",
+    "$hh_player_armor_panel_player_bg_player_renderer_panel_offset|default": [
+      0,
+      -14
+    ],
+    "offset": "$hh_player_armor_panel_player_bg_player_renderer_panel_offset"
+  },
+  "player_armor_panel/player_preview_border": {
+    "$hh_player_armor_panel_player_preview_border_size|default": [
+      54,
+      72
+    ],
+    "size": "$hh_player_armor_panel_player_preview_border_size",
+    "$hh_player_armor_panel_player_preview_border_offset|default": [
+      25,
+      7
+    ],
+    "offset": "$hh_player_armor_panel_player_preview_border_offset"
+  },
+  "player_armor_panel/armor_grid": {
+    "$hh_player_armor_panel_armor_grid_size|default": [
+      18,
+      72
+    ],
+    "size": "$hh_player_armor_panel_armor_grid_size",
+    "$hh_player_armor_panel_armor_grid_offset|default": [
+      7,
+      7
+    ],
+    "offset": "$hh_player_armor_panel_armor_grid_offset"
+  },
+  "player_armor_panel/offhand_grid": {
+    "$hh_player_armor_panel_offhand_grid_size|default": [
+      18,
+      18
+    ],
+    "size": "$hh_player_armor_panel_offhand_grid_size",
+    "$hh_player_armor_panel_offhand_grid_offset|default": [
+      79,
+      61
+    ],
+    "offset": "$hh_player_armor_panel_offhand_grid_offset"
+  },
+  "crafting_arrow": {
+    "$hh_crafting_arrow_size|default": [
+      16,
+      13
+    ],
+    "size": "$hh_crafting_arrow_size"
+  },
+  "crafting_grid_2x2": {
+    "$hh_crafting_grid_2x2_size|default": [
+      36,
+      36
+    ],
+    "size": "$hh_crafting_grid_2x2_size",
+    "$hh_crafting_grid_2x2_offset|default": [
+      0,
+      25
+    ],
+    "offset": "$hh_crafting_grid_2x2_offset"
+  },
+  "output_grid_2x2": {
+    "$hh_output_grid_2x2_size|default": [
+      18,
+      18
+    ],
+    "size": "$hh_output_grid_2x2_size"
+  },
+  "crafting_grid_2x2_with_label": {
+    "$hh_crafting_grid_2x2_with_label_size|default": [
+      "default",
+      47
+    ],
+    "size": "$hh_crafting_grid_2x2_with_label_size"
+  },
+  "crafting_grid_2x2_with_label/crafting_label": {
+    "$hh_crafting_grid_2x2_with_label_crafting_label_size|default": [
+      66,
+      10
+    ],
+    "size": "$hh_crafting_grid_2x2_with_label_crafting_label_size",
+    "$hh_crafting_grid_2x2_with_label_crafting_label_offset|default": [
+      -15,
+      0
+    ],
+    "offset": "$hh_crafting_grid_2x2_with_label_crafting_label_offset"
+  },
+  "crafting_grid_2x2_with_label/crafting_grid_2x2": {
+    "$hh_crafting_grid_2x2_with_label_crafting_grid_2x2_offset|default": [
+      0,
+      11
+    ],
+    "offset": "$hh_crafting_grid_2x2_with_label_crafting_grid_2x2_offset"
+  },
+  "crafting_panel_2x2": {
+    "$hh_crafting_panel_2x2_size|default": [
+      88,
+      83
+    ],
+    "size": "$hh_crafting_panel_2x2_size"
+  },
+  "crafting_panel_2x2/crafting_arrow": {
+    "$hh_crafting_panel_2x2_crafting_arrow_offset|default": [
+      46,
+      29
+    ],
+    "offset": "$hh_crafting_panel_2x2_crafting_arrow_offset"
+  },
+  "crafting_panel_2x2/crafting_table": {
+    "$hh_crafting_panel_2x2_crafting_table_offset|default": [
+      10,
+      -5
+    ],
+    "offset": "$hh_crafting_panel_2x2_crafting_table_offset"
+  },
+  "crafting_panel_2x2/crafting_grid_2x2": {
+    "$hh_crafting_panel_2x2_crafting_grid_2x2_offset|default": [
+      8,
+      7
+    ],
+    "offset": "$hh_crafting_panel_2x2_crafting_grid_2x2_offset"
+  },
+  "crafting_panel_2x2/survival_crafting_output_grid": {
+    "$hh_crafting_panel_2x2_survival_crafting_output_grid_offset|default": [
+      64,
+      26
+    ],
+    "offset": "$hh_crafting_panel_2x2_survival_crafting_output_grid_offset"
+  },
+  "inventory_screen": {
+    "$hh_classic_slot_size": [
+      36,
+      36
+    ],
+    "$cell_image_size": [
+      36,
+      36
+    ],
+    "$item_renderer_panel_size": [
+      36,
+      36
+    ],
+    "$item_renderer_size": [
+      32,
+      32
+    ],
+    "$durability_bar_size": [
+      24,
+      2
+    ],
+    "$durability_bar_offset": [
+      0,
+      10
+    ],
+    "$hh_classic_text_scale": 2,
+    "$hh_classic_hotbar_size": [
+      324,
+      36
+    ],
+    "$hh_classic_hotbar_offset": [
+      0,
+      -10
+    ],
+    "$hh_classic_inventory_panel_size": [
+      176,
+      166
+    ],
+    "$hh_classic_inventory_grid_size": [
+      324,
+      108
+    ],
+    "$hh_classic_inventory_grid_offset": [
+      0,
+      -52
+    ],
+    "$hh_grid_item_for_recipe_book_scrolling_grid_item_size": [
+      36,
+      36
+    ],
+    "$hh_scroll_grid_panel_size": [
+      "100%",
+      "100%c + 4px"
+    ],
+    "$hh_crafting_label_font_scale_factor": 2,
+    "$hh_icon_image_size": [
+      34,
+      34
+    ],
+    "$hh_creative_label_size": [
+      "100%",
+      20
+    ],
+    "$hh_creative_label_font_scale_factor": 2,
+    "$hh_filter_toggle_size": [
+      58,
+      34
+    ],
+    "$hh_recipe_inventory_screen_content_content_stack_panel_size": [
+      604,
+      332
+    ],
+    "$hh_recipe_inventory_screen_content_content_stack_panel_center_fold_size": [
+      8,
+      332
+    ],
+    "$hh_recipe_inventory_screen_content_content_stack_panel_survival_padding_size": [
+      126,
+      "100%"
+    ],
+    "$hh_recipe_inventory_screen_content_content_stack_panel_player_inventory_size": [
+      352,
+      332
+    ],
+    "$hh_recipe_book_tab_navigation_panel_size": [
+      216,
+      36
+    ],
+    "$hh_recipe_book_gamepad_helper_bumpers_size": [
+      216,
+      16
+    ],
+    "$hh_tab_navigation_panel_layout_size": [
+      "100%",
+      40
+    ],
+    "$hh_empty_tab_panel_size": [
+      38,
+      36
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_creative_label_and_filter_toggle_holder_size": [
+      "100% + 1px",
+      34
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_size": [
+      "100% + 1px",
+      36
+    ],
+    "$hh_tab_navigation_panel_layout_navigation_tabs_content_construction_tab_panel_size": [
+      40,
+      "100%"
+    ],
+    "$hh_tab_navigation_panel_layout_navigation_tabs_content_equipment_tab_panel_size": [
+      40,
+      "100%"
+    ],
+    "$hh_tab_navigation_panel_layout_navigation_tabs_content_items_tab_panel_size": [
+      40,
+      "100%"
+    ],
+    "$hh_tab_navigation_panel_layout_navigation_tabs_content_nature_tab_panel_size": [
+      40,
+      "100%"
+    ],
+    "$hh_tab_navigation_panel_layout_navigation_tabs_content_search_tab_holder_size": [
+      40,
+      "100%"
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_text_edit_box_label_size": [
+      "default",
+      20
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_text_edit_box_label_offset": [
+      20,
+      0
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_magnifying_glass_size": [
+      16,
+      16
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_text_clear_button_size": [
+      30,
+      30
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_text_clear_button_offset": [
+      4,
+      0
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_font_size": "large",
+    "$hh_armor_overlay_armor_overlay_size": [
+      32,
+      32
+    ],
+    "$hh_offhand_overlay_offhand_overlay_size": [
+      32,
+      32
+    ],
+    "$hh_player_armor_panel_size": [
+      176,
+      166
+    ],
+    "$hh_player_armor_panel_player_bg_size": [
+      104,
+      140
+    ],
+    "$hh_player_armor_panel_player_bg_offset": [
+      52,
+      16
+    ],
+    "$hh_player_armor_panel_player_bg_player_renderer_panel_size": [
+      60,
+      60
+    ],
+    "$hh_player_armor_panel_player_bg_player_renderer_panel_offset": [
+      0,
+      -28
+    ],
+    "$hh_player_armor_panel_player_preview_border_size": [
+      108,
+      144
+    ],
+    "$hh_player_armor_panel_player_preview_border_offset": [
+      50,
+      14
+    ],
+    "$hh_player_armor_panel_armor_grid_size": [
+      36,
+      144
+    ],
+    "$hh_player_armor_panel_armor_grid_offset": [
+      14,
+      14
+    ],
+    "$hh_player_armor_panel_offhand_grid_size": [
+      36,
+      36
+    ],
+    "$hh_player_armor_panel_offhand_grid_offset": [
+      158,
+      122
+    ],
+    "$hh_crafting_arrow_size": [
+      32,
+      26
+    ],
+    "$hh_crafting_grid_2x2_size": [
+      72,
+      72
+    ],
+    "$hh_crafting_grid_2x2_offset": [
+      0,
+      50
+    ],
+    "$hh_output_grid_2x2_size": [
+      36,
+      36
+    ],
+    "$hh_crafting_grid_2x2_with_label_size": [
+      "default",
+      94
+    ],
+    "$hh_crafting_grid_2x2_with_label_crafting_label_size": [
+      132,
+      20
+    ],
+    "$hh_crafting_grid_2x2_with_label_crafting_label_offset": [
+      -30,
+      0
+    ],
+    "$hh_crafting_grid_2x2_with_label_crafting_grid_2x2_offset": [
+      0,
+      22
+    ],
+    "$hh_crafting_panel_2x2_size": [
+      176,
+      166
+    ],
+    "$hh_crafting_panel_2x2_crafting_arrow_offset": [
+      92,
+      58
+    ],
+    "$hh_crafting_panel_2x2_crafting_table_offset": [
+      20,
+      -10
+    ],
+    "$hh_crafting_panel_2x2_crafting_grid_2x2_offset": [
+      16,
+      14
+    ],
+    "$hh_crafting_panel_2x2_survival_crafting_output_grid_offset": [
+      128,
+      52
+    ]
+  },
+  "inventory_label": {
+    "$hh_inventory_label_font_scale_factor|default": 1,
+    "font_scale_factor": "$hh_inventory_label_font_scale_factor"
+  },
+  "crafting_arrow_large": {
+    "$hh_crafting_arrow_large_size|default": [
+      22,
+      15
+    ],
+    "size": "$hh_crafting_arrow_large_size"
+  },
+  "crafting_grid_3x3": {
+    "$hh_crafting_grid_3x3_size|default": [
+      54,
+      54
+    ],
+    "size": "$hh_crafting_grid_3x3_size"
+  },
+  "output_grid_3x3": {
+    "$hh_output_grid_3x3_size|default": [
+      26,
+      26
+    ],
+    "size": "$hh_output_grid_3x3_size"
+  },
+  "output_grid_3x3/work_bench_output": {
+    "$hh_output_grid_3x3_work_bench_output_size|default": [
+      26,
+      26
+    ],
+    "size": "$hh_output_grid_3x3_work_bench_output_size",
+    "$hh_output_grid_3x3_work_bench_output_cell_image_size|default": [
+      26,
+      26
+    ],
+    "$cell_image_size": "$hh_output_grid_3x3_work_bench_output_cell_image_size",
+    "$hh_output_grid_3x3_work_bench_output_item_renderer_panel_size|default": [
+      18,
+      18
+    ],
+    "$item_renderer_panel_size": "$hh_output_grid_3x3_work_bench_output_item_renderer_panel_size"
+  },
+  "work_bench_panel_3x3/inventory_label": {
+    "$hh_work_bench_panel_3x3_inventory_label_offset|default": [
+      -21,
+      72
+    ],
+    "offset": "$hh_work_bench_panel_3x3_inventory_label_offset"
+  },
+  "work_bench_panel_3x3/crafting_arrow_large": {
+    "$hh_work_bench_panel_3x3_crafting_arrow_large_offset|default": [
+      61,
+      35.5
+    ],
+    "offset": "$hh_work_bench_panel_3x3_crafting_arrow_large_offset"
+  },
+  "work_bench_panel_3x3/crafting_grid_3x3_with_label_0": {
+    "$hh_work_bench_panel_3x3_crafting_grid_3x3_with_label_0_offset|default": [
+      0,
+      5
+    ],
+    "offset": "$hh_work_bench_panel_3x3_crafting_grid_3x3_with_label_0_offset"
+  },
+  "work_bench_panel_3x3/work_bench_output_grid": {
+    "$hh_work_bench_panel_3x3_work_bench_output_grid_offset|default": [
+      94,
+      30
+    ],
+    "offset": "$hh_work_bench_panel_3x3_work_bench_output_grid_offset"
+  },
+  "crafting_grid_3x3_with_label": {
+    "$hh_crafting_grid_3x3_with_label_size|default": [
+      "default",
+      65
+    ],
+    "size": "$hh_crafting_grid_3x3_with_label_size"
+  },
+  "crafting_grid_3x3_with_label/crafting_label": {
+    "$hh_crafting_grid_3x3_with_label_crafting_label_size|default": [
+      84,
+      10
+    ],
+    "size": "$hh_crafting_grid_3x3_with_label_crafting_label_size",
+    "$hh_crafting_grid_3x3_with_label_crafting_label_offset|default": [
+      -15,
+      0
+    ],
+    "offset": "$hh_crafting_grid_3x3_with_label_crafting_label_offset"
+  },
+  "crafting_grid_3x3_with_label/crafting_grid_3x3": {
+    "$hh_crafting_grid_3x3_with_label_crafting_grid_3x3_offset|default": [
+      0,
+      11
+    ],
+    "offset": "$hh_crafting_grid_3x3_with_label_crafting_grid_3x3_offset"
+  },
+  "crafting_panel_top_half/crafting_panel": {
+    "$hh_crafting_panel_top_half_crafting_panel_offset|default": [
+      29,
+      0
+    ],
+    "offset": "$hh_crafting_panel_top_half_crafting_panel_offset"
+  },
+  "crafting_screen": {
+    "$hh_classic_slot_size": [
+      36,
+      36
+    ],
+    "$cell_image_size": [
+      36,
+      36
+    ],
+    "$item_renderer_panel_size": [
+      36,
+      36
+    ],
+    "$item_renderer_size": [
+      32,
+      32
+    ],
+    "$durability_bar_size": [
+      24,
+      2
+    ],
+    "$durability_bar_offset": [
+      0,
+      10
+    ],
+    "$hh_classic_text_scale": 2,
+    "$hh_classic_hotbar_size": [
+      324,
+      36
+    ],
+    "$hh_classic_hotbar_offset": [
+      0,
+      -10
+    ],
+    "$hh_classic_inventory_panel_size": [
+      176,
+      166
+    ],
+    "$hh_classic_inventory_grid_size": [
+      324,
+      108
+    ],
+    "$hh_classic_inventory_grid_offset": [
+      0,
+      -52
+    ],
+    "$hh_grid_item_for_recipe_book_scrolling_grid_item_size": [
+      36,
+      36
+    ],
+    "$hh_scroll_grid_panel_size": [
+      "100%",
+      "100%c + 4px"
+    ],
+    "$hh_crafting_label_font_scale_factor": 2,
+    "$hh_icon_image_size": [
+      34,
+      34
+    ],
+    "$hh_creative_label_size": [
+      "100%",
+      20
+    ],
+    "$hh_creative_label_font_scale_factor": 2,
+    "$hh_filter_toggle_size": [
+      58,
+      34
+    ],
+    "$hh_recipe_inventory_screen_content_content_stack_panel_size": [
+      604,
+      332
+    ],
+    "$hh_recipe_inventory_screen_content_content_stack_panel_center_fold_size": [
+      8,
+      332
+    ],
+    "$hh_recipe_inventory_screen_content_content_stack_panel_survival_padding_size": [
+      126,
+      "100%"
+    ],
+    "$hh_recipe_inventory_screen_content_content_stack_panel_player_inventory_size": [
+      352,
+      332
+    ],
+    "$hh_recipe_book_tab_navigation_panel_size": [
+      216,
+      36
+    ],
+    "$hh_recipe_book_gamepad_helper_bumpers_size": [
+      216,
+      16
+    ],
+    "$hh_tab_navigation_panel_layout_size": [
+      "100%",
+      40
+    ],
+    "$hh_empty_tab_panel_size": [
+      38,
+      36
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_creative_label_and_filter_toggle_holder_size": [
+      "100% + 1px",
+      34
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_size": [
+      "100% + 1px",
+      36
+    ],
+    "$hh_tab_navigation_panel_layout_navigation_tabs_content_construction_tab_panel_size": [
+      40,
+      "100%"
+    ],
+    "$hh_tab_navigation_panel_layout_navigation_tabs_content_equipment_tab_panel_size": [
+      40,
+      "100%"
+    ],
+    "$hh_tab_navigation_panel_layout_navigation_tabs_content_items_tab_panel_size": [
+      40,
+      "100%"
+    ],
+    "$hh_tab_navigation_panel_layout_navigation_tabs_content_nature_tab_panel_size": [
+      40,
+      "100%"
+    ],
+    "$hh_tab_navigation_panel_layout_navigation_tabs_content_search_tab_holder_size": [
+      40,
+      "100%"
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_text_edit_box_label_size": [
+      "default",
+      20
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_text_edit_box_label_offset": [
+      20,
+      0
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_magnifying_glass_size": [
+      16,
+      16
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_text_clear_button_size": [
+      30,
+      30
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_text_clear_button_offset": [
+      4,
+      0
+    ],
+    "$hh_tab_content_tab_content_search_bar_panel_search_and_filter_panel_text_edit_control_font_size": "large",
+    "$hh_inventory_label_font_scale_factor": 2,
+    "$hh_crafting_arrow_large_size": [
+      44,
+      30
+    ],
+    "$hh_crafting_grid_3x3_size": [
+      108,
+      108
+    ],
+    "$hh_output_grid_3x3_size": [
+      52,
+      52
+    ],
+    "$hh_output_grid_3x3_work_bench_output_size": [
+      52,
+      52
+    ],
+    "$hh_output_grid_3x3_work_bench_output_cell_image_size": [
+      52,
+      52
+    ],
+    "$hh_work_bench_panel_3x3_inventory_label_offset": [
+      -42,
+      144
+    ],
+    "$hh_work_bench_panel_3x3_crafting_arrow_large_offset": [
+      122,
+      71.0
+    ],
+    "$hh_work_bench_panel_3x3_crafting_grid_3x3_with_label_0_offset": [
+      0,
+      10
+    ],
+    "$hh_work_bench_panel_3x3_work_bench_output_grid_offset": [
+      188,
+      60
+    ],
+    "$hh_crafting_grid_3x3_with_label_size": [
+      "default",
+      130
+    ],
+    "$hh_crafting_grid_3x3_with_label_crafting_label_size": [
+      168,
+      20
+    ],
+    "$hh_crafting_grid_3x3_with_label_crafting_label_offset": [
+      -30,
+      0
+    ],
+    "$hh_crafting_grid_3x3_with_label_crafting_grid_3x3_offset": [
+      0,
+      22
+    ],
+    "$hh_crafting_panel_top_half_crafting_panel_offset": [
+      58,
+      0
+    ],
+    "$hh_output_grid_3x3_work_bench_output_item_renderer_panel_size": [
+      52,
+      52
+    ]
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "namespace": "furnace",
+  "flame_panel": {
+    "size": [
+      26,
+      26
+    ],
+    "offset": [
+      -42,
+      0
+    ]
+  },
+  "furnace_label": {
+    "offset": [
+      0,
+      -6
+    ],
+    "font_scale_factor": 2
+  },
+  "furnace_input_panel/panel": {
+    "size": [
+      32,
+      32
+    ]
+  },
+  "furnace_ingredient_panel": {
+    "size": [
+      36,
+      36
+    ],
+    "offset": [
+      -40,
+      -38
+    ]
+  },
+  "furnace_fuel_panel": {
+    "size": [
+      36,
+      36
+    ],
+    "offset": [
+      -40,
+      38
+    ]
+  },
+  "furnace_output_panel/output_item": {
+    "size": [
+      52,
+      52
+    ],
+    "$cell_image_size": [
+      52,
+      52
+    ],
+    "offset": [
+      40,
+      0
+    ],
+    "$item_renderer_panel_size": [
+      52,
+      52
+    ]
+  },
+  "furnace_panel_top_half": {
+    "size": [
+      "100%",
+      "50% - 24px"
+    ],
+    "offset": [
+      0,
+      14
+    ]
+  },
+  "furnace_panel/root_panel": {
+    "size": [
+      352,
+      332
+    ],
+    "$hh_classic_slot_size": [
+      36,
+      36
+    ],
+    "$cell_image_size": [
+      36,
+      36
+    ],
+    "$item_renderer_panel_size": [
+      36,
+      36
+    ],
+    "$item_renderer_size": [
+      32,
+      32
+    ],
+    "$durability_bar_size": [
+      24,
+      2
+    ],
+    "$durability_bar_offset": [
+      0,
+      10
+    ],
+    "$hh_classic_text_scale": 2,
+    "$hh_classic_hotbar_size": [
+      324,
+      36
+    ],
+    "$hh_classic_hotbar_offset": [
+      0,
+      -10
+    ],
+    "$hh_classic_inventory_panel_size": [
+      176,
+      166
+    ],
+    "$hh_classic_inventory_grid_size": [
+      324,
+      108
+    ],
+    "$hh_classic_inventory_grid_offset": [
+      0,
+      -52
+    ],
+    "$hh_classic_close_size": [
+      42,
+      42
+    ],
+    "$close_button_panel_size": [
+      30,
+      30
+    ],
+    "$hh_classic_inventory_section_size": [
+      "100%",
+      186
+    ],
+    "$hh_classic_inventory_label_offset": [
+      14,
+      6
+    ]
+  },
+  "furnace_ingredient_panel/ingredient_item": {
+    "$hh_hover_text_offset": [
+      0,
+      -32
+    ]
+  },
+  "furnace_panel_top_half/furnace_arrow_empty_image": {
+    "size": [
+      44,
+      30
+    ]
+  },
+  "furnace_panel_top_half/furnace_arrow_full_image": {
+    "size": [
+      44,
+      30
+    ]
+  }
+}

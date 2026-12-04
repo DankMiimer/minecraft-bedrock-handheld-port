@@ -28,7 +28,7 @@ python3 "$ROOT/portmaster/minecraftbedrock/minecraftbedrock/migrate_version_meta
   "$GAMEDIR/versions/1.16.221.01/version.json")" = 1.16.221.01 ]
 grep -q 'http_resolver_guard' "$GAMEDIR/versions/1.16.221.01/version.json"
 grep -q 'game_library_sha256' "$GAMEDIR/versions/1.16.221.01/version.json"
-grep -q '"recommendation": "recommended"' "$GAMEDIR/versions/1.16.221.01/version.json"
+grep -q '"recommendation": "legacy_fallback"' "$GAMEDIR/versions/1.16.221.01/version.json"
 
 # A fresh dedicated RGDS payload adopts the legacy standard data tree and
 # leaves both editions linked to the shared root.

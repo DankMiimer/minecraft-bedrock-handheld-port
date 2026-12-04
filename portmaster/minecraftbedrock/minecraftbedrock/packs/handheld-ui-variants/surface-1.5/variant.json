@@ -1,0 +1,4 @@
+{
+  "description": "MCPE_UI_LAYOUT_SCALE=1.5: the surface already enlarges every screen 1.5x, so the native 2x menu, dialog, settings and container layouts overflow its 480x320 units. Only the HUD ships, with the 2x hotbar (40 units x 1.5 = the native 3x size).",
+  "include_base": false
+}

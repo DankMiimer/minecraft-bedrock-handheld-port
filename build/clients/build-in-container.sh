@@ -20,9 +20,15 @@ apply_component() {
   git -C "$WORK/$component" apply --recount "/patches/$patch"
 }
 apply_component game-window 1777cab60232b20e47a36698d129faeb263ba357 game-window.patch
+git -C "$WORK/game-window" apply --recount --check /patches/game-window-portmaster-input.patch
+git -C "$WORK/game-window" apply --recount /patches/game-window-portmaster-input.patch
+cp /patches/runtime/sdl2_gamepad_input.{h,cpp} "$WORK/game-window/src/"
 apply_component libc-shim e40f8feee463d852852ed442ea3db9a6320000b2 libc-shim.patch
 apply_component linux-gamepad 68d75a74f80a93ec4ff7a96eea0909df28d45330 linux-gamepad.patch
 apply_component mcpelauncher-client 4c5f4fdaad9888bb5b17722242ba4d6e8d8cb16d mcpelauncher-client.patch
+git -C "$WORK/mcpelauncher-client" apply --recount --check /patches/mcpelauncher-frame-metrics.patch
+git -C "$WORK/mcpelauncher-client" apply --recount /patches/mcpelauncher-frame-metrics.patch
+cp /patches/runtime/frame_metrics.h "$WORK/mcpelauncher-client/src/"
 git -C "$WORK/mcpelauncher-linker" apply --recount --check \
   /patches/mcpelauncher-linker-gcc.patch
 git -C "$WORK/mcpelauncher-linker" apply --recount \
@@ -53,6 +59,12 @@ case "$ARCH" in
     GAMEWINDOW_SYSTEM=SDL3
     TARGET_LINK_FLAGS='-Wl,--no-as-needed -lEGL' ;;
 esac
+if [ -n "${CLIENT_GAMEWINDOW_SYSTEM:-}" ]; then
+  case "$ARCH:$EDITION:$CLIENT_GAMEWINDOW_SYSTEM" in
+    aarch64:standard:SDL3) GAMEWINDOW_SYSTEM=SDL3; TARGET_LINK_FLAGS='-Wl,--no-as-needed -lEGL' ;;
+    *) echo "unsupported experimental window backend" >&2; exit 2 ;;
+  esac
+fi
 CC="${CLIENT_CC:-clang}"
 CXX="${CLIENT_CXX:-clang++}"
 if [ -n "${CLIENT_TARGET_FLAGS+x}" ]; then
@@ -88,10 +100,21 @@ BIN="$(find "$BUILD" -type f -name mcpelauncher-client -perm /111 -print -quit)"
 mkdir -p /out
 cp "$BIN" "/out/mcpelauncher-client.$ARCH.$EDITION"
 "$STRIP" --strip-unneeded "/out/mcpelauncher-client.$ARCH.$EDITION"
-if [ "$ARCH" = armhf ]; then
-  LC_ALL=C grep -aFqi wayland "/out/mcpelauncher-client.$ARCH.$EDITION" || {
-    echo "armhf SDL3 client was built without the required Wayland driver" >&2
+if [ "$GAMEWINDOW_SYSTEM" = SDL3 ]; then
+  # A binary can contain Wayland-related strings even with that driver disabled.
+  # Assert the compiled SDL configuration instead of accepting those strings.
+  SDL_BUILD_CONFIG="$(find "$BUILD/sdl3" -type f -name SDL_build_config.h -print -quit)"
+  [ -n "$SDL_BUILD_CONFIG" ] &&
+    grep -Eq '^#define[[:space:]]+SDL_VIDEO_DRIVER_WAYLAND[[:space:]]+1' "$SDL_BUILD_CONFIG" || {
+    echo "$ARCH SDL3 client was built without the required Wayland driver" >&2
     exit 1
   }
 fi
 file "/out/mcpelauncher-client.$ARCH.$EDITION"
+python3 /patches/runtime/client_buildinfo.py \
+  --binary "/out/mcpelauncher-client.$ARCH.$EDITION" \
+  --arch "$ARCH" --edition "$EDITION" --window "$GAMEWINDOW_SYSTEM" \
+  --source /patches --recipes /recipes
+"${TRIPLE}-g++" -std=c++11 -O2 -Wall -Wextra -Werror \
+  /patches/runtime/sdl2_gamepad_input.cpp /patches/runtime/portmaster_input_probe.cpp \
+  -ldl -o "/out/portmaster-input-probe.$ARCH"

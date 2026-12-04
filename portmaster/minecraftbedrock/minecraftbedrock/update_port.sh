@@ -23,13 +23,19 @@ mcpe_load_edition "$GAMEDIR/edition.json" || fail "invalid current edition manif
 
 TARGET_EDITION="${MCPE_UPDATE_TARGET_EDITION:-$MCPE_EDITION_ID}"
 case "$TARGET_EDITION" in
-  minecraftbedrock.standard) TARGET_PAYLOAD=minecraftbedrock; TARGET_ENTRY="Minecraft Bedrock.sh" ;;
-  minecraftbedrock.rgds) TARGET_PAYLOAD=minecraftbedrock-rgds; TARGET_ENTRY="Minecraft Bedrock RGDS.sh" ;;
+  minecraftbedrock.standard) TARGET_PAYLOAD=minecraftbedrock; TARGET_ENTRY="Minecraft Bedrock.sh"; MUTABLE_SET=bedrock ;;
+  minecraftbedrock.rgds) TARGET_PAYLOAD=minecraftbedrock-rgds; TARGET_ENTRY="Minecraft Bedrock RGDS.sh"; MUTABLE_SET=bedrock ;;
+  horizon.aarch64) TARGET_PAYLOAD=horizon; TARGET_ENTRY="Horizon.sh"; MUTABLE_SET=horizon ;;
   *) fail "unknown target edition: $TARGET_EDITION" ;;
 esac
 
 TARGET_DIR="$(dirname "$GAMEDIR")/$TARGET_PAYLOAD"
 if [ "$TARGET_EDITION" = "$MCPE_EDITION_ID" ]; then TARGET_DIR="$GAMEDIR"; fi
+command -v python3 >/dev/null 2>&1 || fail "Python 3 is required to update the port"
+if [ "${1:-}" != --locked ]; then
+  # A single lock covers legacy migration, download, activation and recovery.
+  exec python3 "$GAMEDIR/update_transaction.py" run "$TARGET_DIR" "$0"
+fi
 CHANNEL_FILE="$TARGET_DIR/config/update_channel"
 settings_channel() {
   local settings="$1/config/settings.cfg"
@@ -61,15 +67,13 @@ if [ "$TARGET_EDITION" = "$MCPE_EDITION_ID" ] && [ "$TARGET_DIR" = "$GAMEDIR" ];
 fi
 
 PARENT="$(dirname "$TARGET_DIR")"
-WORK="$PARENT/.${TARGET_PAYLOAD}.update-$$"
-ROLLBACK="$PARENT/.${TARGET_PAYLOAD}.rollback"
-cleanup() { [ -d "$WORK" ] && rm -rf "$WORK"; }
-trap cleanup EXIT INT TERM
-mkdir -p "$WORK" || fail "cannot create update staging directory"
+WORK="$(mktemp -d "$PARENT/.${TARGET_PAYLOAD}.update-XXXXXX")" || fail "cannot create update staging directory"
+trap 'rm -rf -- "$WORK"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 show_msg "Checking $TARGET_EDITION ($CHANNEL)..."
 mcpe_fetch "$INDEX_URL" "$WORK/release-index.json" || fail "could not download the release index; check WiFi"
-command -v python3 >/dev/null 2>&1 || fail "Python 3 is required to validate the release index"
 # Keep stderr out of the value: it is eval'd, and on muOS python3 prints a
 # sitecustomize warning on every run even when it succeeds.
 SELECTED="$(python3 "$GAMEDIR/release_select.py" "$WORK/release-index.json" "$TARGET_EDITION" "$CHANNEL" 2>"$WORK/release_select.err")" || fail "$(cat "$WORK/release_select.err" 2>/dev/null)"
@@ -90,6 +94,7 @@ ACTUAL_HASH="$(mcpe_sha256 "$WORK/update.zip")" || fail "no SHA-256 implementati
 unzip -t "$WORK/update.zip" >/dev/null 2>&1 || fail "downloaded archive is corrupt"
 mcpe_archive_is_safe "$WORK/update.zip" || fail "archive contains an unsafe path"
 mkdir "$WORK/extract" && unzip -q "$WORK/update.zip" -d "$WORK/extract" || fail "archive extraction failed"
+[ -z "$(find "$WORK/extract" -type l -print -quit)" ] || fail "archive contains symbolic links"
 
 NEW_PAYLOAD="$WORK/extract/ports/$TARGET_PAYLOAD"
 [ -d "$NEW_PAYLOAD" ] || fail "archive does not contain ports/$TARGET_PAYLOAD"
@@ -98,66 +103,30 @@ NEW_ID="$(mcpe_json_string "$NEW_PAYLOAD/edition.json" id)"
 [ "$NEW_ID" = "$TARGET_EDITION" ] || fail "wrong-edition archive: expected $TARGET_EDITION, got $NEW_ID"
 [ -f "$WORK/extract/ports/$TARGET_ENTRY" ] || fail "archive is missing $TARGET_ENTRY"
 
-# Preserve only edition-owned mutable state. Shared APKs/worlds/versions live
-# outside TARGET_DIR and therefore cannot be touched by this swap.
-PERSIST="$WORK/persist"
-mkdir "$PERSIST"
-if [ -d "$TARGET_DIR" ]; then
-  for item in config runtime logs fmod; do
-    [ -e "$TARGET_DIR/$item" ] && mv "$TARGET_DIR/$item" "$PERSIST/$item"
-  done
-  [ -e "$ROLLBACK" ] && rm -rf "$ROLLBACK"
-  mv "$TARGET_DIR" "$ROLLBACK" || fail "could not create rollback copy"
-fi
-
-if ! mv "$NEW_PAYLOAD" "$TARGET_DIR"; then
-  [ -d "$ROLLBACK" ] && mv "$ROLLBACK" "$TARGET_DIR"
-  for item in config runtime logs fmod; do [ -e "$PERSIST/$item" ] && mv "$PERSIST/$item" "$TARGET_DIR/$item"; done
-  fail "could not activate the new payload"
-fi
-
-for item in config runtime logs fmod; do
-  [ -e "$PERSIST/$item" ] || continue
-  if [ -e "$TARGET_DIR/$item" ]; then
-    cp -a "$PERSIST/$item/." "$TARGET_DIR/$item/" || true
-    rm -rf "$PERSIST/$item"
-  else
-    mv "$PERSIST/$item" "$TARGET_DIR/$item"
-  fi
-done
-
-# A migrated install has only symlinks at these legacy paths. Reproduce those
-# links in the new payload without reading, copying, or modifying shared data;
-# the rollback code retains its own links to the same edition-neutral root.
-if [ -d "$ROLLBACK" ]; then
-  for item in apk versions profiles backups; do
-    [ -L "$ROLLBACK/$item" ] || continue
-    if [ -d "$TARGET_DIR/$item" ] && mcpe_is_empty_dir "$TARGET_DIR/$item"; then
-      rmdir "$TARGET_DIR/$item" 2>/dev/null || true
-    fi
-    [ ! -e "$TARGET_DIR/$item" ] && [ ! -L "$TARGET_DIR/$item" ] || continue
-    cp -a "$ROLLBACK/$item" "$TARGET_DIR/$item" || {
-      rm -rf "$TARGET_DIR"
-      mv "$ROLLBACK" "$TARGET_DIR"
-      fail "could not restore shared-data compatibility links; previous code restored"
-    }
-  done
-fi
-mkdir -p "$TARGET_DIR/config"
-printf '%s\n' "$CHANNEL" >"$TARGET_DIR/config/update_channel"
-
 ENTRY_DIR="${MCPE_ENTRY_DIR:-$PARENT}"
-ENTRY_BACKUP="$WORK/entry.previous"
-[ -f "$ENTRY_DIR/$TARGET_ENTRY" ] && cp -p "$ENTRY_DIR/$TARGET_ENTRY" "$ENTRY_BACKUP"
-if ! cp -f "$WORK/extract/ports/$TARGET_ENTRY" "$ENTRY_DIR/$TARGET_ENTRY"; then
-  rm -rf "$TARGET_DIR"
-  [ -d "$ROLLBACK" ] && mv "$ROLLBACK" "$TARGET_DIR"
-  [ -f "$ENTRY_BACKUP" ] && cp -p "$ENTRY_BACKUP" "$ENTRY_DIR/$TARGET_ENTRY"
-  fail "entrypoint update failed; previous payload restored"
+# On filesystems without symlinks, migration attaches the shared directories
+# as bind mounts. Detach only mounts proven to point at our shared data. The
+# next launch reattaches them. The transaction refuses any remaining mounts.
+if [ "$MUTABLE_SET" = bedrock ]; then
+  source "$GAMEDIR/lib/migrate_data.sh" || fail "could not load shared-data migration helper"
+  for root in "$TARGET_DIR" "$PARENT/.$(basename "$TARGET_DIR").rollback"; do
+    for item in apk versions profiles backups; do
+      path="$root/$item"
+      mcpe_path_is_mountpoint "$path" || continue
+      if [ -z "${MCPE_SHARED_ROOT:-}" ] || [ ! "$path" -ef "$MCPE_SHARED_ROOT/$item" ] ||
+         ! mcpe_migration_privileged umount "$path"; then
+        fail "could not detach the shared mount at $path"
+      fi
+    done
+  done
 fi
-chmod +x "$ENTRY_DIR/$TARGET_ENTRY" "$TARGET_DIR"/*.sh 2>/dev/null || true
+
+python3 "$GAMEDIR/update_transaction.py" install "$TARGET_DIR" "$ENTRY_DIR/$TARGET_ENTRY" \
+  "$NEW_PAYLOAD" "$WORK/extract/ports/$TARGET_ENTRY" "$CHANNEL" "$WORK" \
+  --mutable-set "$MUTABLE_SET" ||
+  fail "could not activate the update. Relaunch to finish any pending recovery."
 
 show_msg "$TARGET_EDITION installed: $RELEASE_VERSION ($CHANNEL)." \
-         "Rollback code is retained at $(basename "$ROLLBACK")." \
+         "Previous installation, if any, is retained at .$(basename "$TARGET_DIR").rollback." \
          "Shared APKs and worlds were not touched."
 exit 0

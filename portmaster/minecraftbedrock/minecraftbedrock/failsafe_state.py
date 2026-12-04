@@ -22,6 +22,8 @@ back once the lower rung proves itself. Two rules keep that from thrashing:
 from __future__ import annotations
 
 import json
+import hashlib
+import re
 import shlex
 import sys
 from datetime import datetime, timezone
@@ -129,8 +131,28 @@ def classify_recorded(exit_status: int, duration: int, startup_seconds: int) -> 
     return "startup_failure"
 
 
+def client_build_key(gamedir: Path, key: str) -> str:
+    """A repaired binary must not inherit the failed prototype's permanent floor."""
+    if re.search(r"\|clients=[a-f0-9]{16}$", key):
+        return key
+    identities = []
+    for directory in ("bin", "bin32", "bin-sdl3"):
+        try:
+            data = json.loads((gamedir / directory / "mcpelauncher-client.buildinfo.json").read_text())
+            value = data.get("sha256", "")
+            if isinstance(value, str) and re.fullmatch(r"[a-f0-9]{64}", value):
+                identities.append(directory + ":" + value)
+        except (OSError, ValueError, AttributeError):
+            pass
+    if not identities:
+        return key
+    fingerprint = hashlib.sha256("\n".join(identities).encode()).hexdigest()[:16]
+    return key + "|clients=" + fingerprint
+
+
 def plan(gamedir: Path, key: str, previous_stage: str, pinned: str,
          startup_seconds: int) -> int:
+    key = client_build_key(gamedir, key)
     state = load_state(gamedir)
     entry = entry_for(state, key)
     reason = "no change"

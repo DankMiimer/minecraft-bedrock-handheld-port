@@ -16,37 +16,43 @@ the ArkOS family have none, and the RGDS second-screen companion is
 experimental. What is measured and what is merely built is set out in
 [TESTING.md](TESTING.md) — nothing here is labelled Validated that a device has
 not done, and the physical acceptance matrix for the armhf path remains
-pending.
+pending. The compatibility update in this checkout has additional isolated
+trials on RG34XX-SP, RGDS and a low-memory R36S clone; see the
+[implementation record](docs/PORTMASTER-COMPATIBILITY-IMPLEMENTATION.md) for
+current results and remaining performance/control gates. These changes have
+not been published as a release.
 
 > **No game files are included.** You must supply your own official Minecraft
-> Bedrock Android APK(s) or sign in with your google account that owns Minecraft
-for direct access to any version you might want to try out.
+> Bedrock Android APK(s) (or sign in with your Google account that owns Minecraft),
+> and your own Java Edition 26.3 assets if you install the optional Horizon package.
 >
 > **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH
 > MOJANG OR MICROSOFT.**
 
-## Download v2.0.1
+## Download v2.1.0
 
 | Download | Who needs it |
 |---|---|
-| [Standard edition](https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.0.1/minecraftbedrock-standard-v2.0.1.zip) | Normal single-screen PortMaster devices. Full launcher with login and Bedrock version download and play; supports aarch64 and armhf |
-| [RGDS edition](https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.0.1/minecraftbedrock-rgds-v2.0.1.zip) | **Experimental.** Anbernic RG DS on ROCKNIX/Sway. Its not actively being developed anymore; arm64 only. Adds the second-screen companion, which is in early development |
-| [Windows APK helper](https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.0.1/mcbedrock-get-windows-v2.0.1.zip) | Downloads your own Google Play purchase in the correct arm64 format. Source and issues: [mcbedrock-get](https://github.com/DankMiimer/mcbedrock-get) |
-| [Linux APK helper](https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.0.1/mcbedrock-get-linux-x86_64-v2.0.1.AppImage) | The same helper for x86_64 Linux. Download, `chmod +x`, run. Newest version: [mcbedrock-get](https://github.com/DankMiimer/mcbedrock-get/releases/latest) |
-| [Release notes](https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.0.1/RELEASE_NOTES.md) | Short packaged release summary |
-| [Checksums](https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.0.1/SHA256SUMS.txt) | Verifies every published file |
+| [Standard edition](https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.1.0/minecraftbedrock-standard-v2.1.0.zip) | Normal single-screen PortMaster devices and RGDS primary screen. Unified launcher with login, Bedrock download/play, and Horizon (Rust Edition) integration; supports aarch64 and armhf |
+| [Horizon (Rust Edition) arm64](https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.1.0/horizon-aarch64-v2.1.0.zip) | **Optional arm64 add-on.** Adds Horizon (Java Edition 26.3 in Rust) with Knulli H700 4-page async presentation, Mali-G31 terrain buffer reservation, ROCKNIX RG DS placement, and muOS support; installable from the launcher menu or manually (supply your own 26.3 assets) |
+| [RGDS edition](https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.1.0/minecraftbedrock-rgds-v2.1.0.zip) | **Experimental.** Anbernic RG DS on ROCKNIX/Sway. Arm64 only; adds the experimental second-screen companion |
+| [Windows APK helper](https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.1.0/mcbedrock-get-windows-v2.1.0.zip) | Downloads your own Google Play purchase in the correct arm64 format. Source and issues: [mcbedrock-get](https://github.com/DankMiimer/mcbedrock-get) |
+| [Linux APK helper](https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.1.0/mcbedrock-get-linux-x86_64-v2.1.0.AppImage) | The same helper for x86_64 Linux. Download, `chmod +x`, run. Newest version: [mcbedrock-get](https://github.com/DankMiimer/mcbedrock-get/releases/latest) |
+| [Release notes](https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.1.0/RELEASE_NOTES.md) | Short packaged release summary |
+| [Checksums](https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.1.0/SHA256SUMS.txt) | Verifies every published file |
 
-Use the **standard edition** unless you own an RG DS and specifically want to
-help test the dual-screen companion. The standard edition intentionally
-redirects RGDS users to the separate RGDS package instead of silently
-installing experimental code.
+Use the **standard edition** unless you specifically want the experimental
+RGDS second-screen companion. On 64-bit handhelds you can also install or
+update **Horizon (Rust Edition)** right from the launcher menu (or by
+extracting `horizon-aarch64-v2.1.0.zip` alongside `minecraftbedrock/`).
 
 Nothing below is needed to play. The release also publishes the
-[source bundle](https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.0.1/minecraftbedrock-source-v2.0.1.zip),
-which is the GPL-licensed launcher source this build was made from, and a
+[source bundle](https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.1.0/minecraftbedrock-source-v2.1.0.zip),
+which is the GPL/MIT-licensed launcher source this build was made from, and a
 software bill of materials for each edition:
-[standard](https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.0.1/minecraftbedrock-standard-v2.0.1.spdx.json),
-[RGDS](https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.0.1/minecraftbedrock-rgds-v2.0.1.spdx.json).
+[standard](https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.1.0/minecraftbedrock-standard-v2.1.0.spdx.json),
+[RGDS](https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.1.0/minecraftbedrock-rgds-v2.1.0.spdx.json),
+[Horizon arm64](https://github.com/DankMiimer/minecraft-bedrock-handheld-port/releases/download/v2.1.0/horizon-aarch64-v2.1.0.spdx.json).
 
 ## Supported firmware
 
@@ -142,7 +148,8 @@ On a Windows PC, use the helper —
    restart, and a few minutes of waiting.
 4. Press the button again to **sign in** with the Google account that owns
    Minecraft, on Google's own page. The helper never sees your password.
-5. Choose your device type, pick **1.16.221.01**, and press **Download**. Keep
+5. Choose your device type, pick the original **1.21.51.01** for 64-bit or
+   **1.16.221.01** for 32-bit, and press **Download**. Keep
    every file it produces together.
 
 See [the complete Windows guide](GETTING-BEDROCK-APKS.md) for signing out,
@@ -174,8 +181,8 @@ APKs for recovery or delete them from the launcher with **X**.
 
 | Version | Verdict | Why |
 |---|---|---|
-| **1.16.221.01** | **Recommended** | Newest version where the menus and text are the right size on a small screen, and it runs the most smoothly of anything tested |
-| **1.21.51.01** | Usable | The newest version without the slow graphics engine, but its menus are much smaller. Only the original release qualifies — the 1.21.51.02 re-upload switched that engine back on |
+| **1.21.51.01, original ARM64 library** | **Recommended for 64-bit** | Use the included, fingerprint-gated **Handheld UI** size fix. Unrecognised reuploads remain excluded |
+| **1.16.221.01** | **Recommended for 32-bit; ARM64 fallback** | Older lightweight build with readable legacy menus |
 | 1.18.30 and newer | Not worth trying | These use RenderDragon, a graphics engine handhelds are far too slow for. Expect severe stuttering, and small menus |
 | 1.26 and newer | **Will not work** | Google now protects these in a way the launcher cannot open |
 
@@ -186,6 +193,9 @@ library hash, not from filenames. Exact status and evidence are in
 ## Launcher menu
 
 - **Play** — start the selected version.
+- **Minecraft Rust Edition** — open an existing Horizon installation from the
+  standard ARM64 launcher. Horizon runs Minecraft Java Edition 26.3 with its
+  own prepared assets and saves. See the [installation notes](portmaster/minecraftbedrock/README.md#horizon).
 - **Versions** — select or remove installed game versions without deleting
   worlds.
 - **Install APK** — install a validated full APK or complete split set.
@@ -270,6 +280,13 @@ aarch64/armhf clients, RGDS client and companions, and the context bridge.
 Release assembly creates deterministic edition archives, SPDX SBOMs, source
 materials, checksums, and an edition-aware updater index. See the checklist
 before promoting any prerelease to stable.
+
+The compatibility candidate can also be staged as an official PortMaster
+installer with `scripts/build_portmaster_package.py`. It uses the same standard
+payload as manual releases and requires a clean PortMaster-New tools checkout
+at `fa6c97ff329be700ef246d86dad17fd9715a8270`. The script runs the upstream
+checks and builder, and records their revision, output digest and log. Package
+checks do not establish a clean-install or gameplay result on a device.
 
 Port by:
 

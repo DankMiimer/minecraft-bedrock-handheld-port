@@ -10,6 +10,12 @@
 **/level.dat
 **/level.dat_old
 **/*.mcworld
+*.jar
+*.nbt
+**/saves/
+**/resources/assets/
+**/resources/asset-index.json
+**/.horizon-cache/
 
 # Local testing noise.
 *.log

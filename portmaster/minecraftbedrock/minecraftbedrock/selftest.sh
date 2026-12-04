@@ -32,7 +32,7 @@ bad()  { FAIL=$((FAIL+1)); say "[FAIL] $1${2:+ — $2}"; }
 head_() { [ "$QUIET" = 1 ] || { say ""; say "-- $1"; }; }
 
 # ---------------------------------------------------------------- environment
-for lib in common.sh platform.sh abi.sh audio.sh; do
+for lib in common.sh platform.sh abi.sh audio.sh graphics.sh controls.sh; do
   # shellcheck disable=SC1090
   . "$GAMEDIR/lib/$lib" 2>/dev/null || { say "[FAIL] cannot load lib/$lib"; exit 1; }
 done
@@ -80,6 +80,10 @@ head_ "device"
 mcpe_probe_platform "$GAMEDIR/logs/selftest-host.env" 2>/dev/null
 # shellcheck disable=SC1090
 . "$GAMEDIR/logs/selftest-host.env" 2>/dev/null
+mcpe_export_platform
+python3 "$GAMEDIR/capability_report.py" --gamedir "$GAMEDIR" \
+  --out "$GAMEDIR/logs/capabilities.json" 2>/dev/null ||
+  warn "machine-readable report unavailable" "the text inventory remains usable"
 ok "model" "${MCPE_HOST_MODEL:-unknown} (profile ${MCPE_HOST_PROFILE:-generic}, ${MCPE_HOST_ARCH:-unknown})"
 mem_mb=$(( ${MCPE_HOST_MEMORY_KB:-0} / 1024 ))
 if [ "$mem_mb" -ge 900 ]; then ok "memory" "${mem_mb} MB"
@@ -105,19 +109,32 @@ mcpe_loader_present arm64 && have64=1
 mcpe_loader_present armhf && have32=1
 [ -f "$GAMEDIR/bin/mcpelauncher-client" ] || have64=0
 [ -f "$GAMEDIR/bin32/mcpelauncher-client" ] || have32=0
-[ -e /dev/dri/card0 ] || have32=0
-if [ "$have64" = 1 ]; then ok "64-bit client usable" "loader and binary present"
-elif [ "$have32" = 1 ]; then ok "32-bit client usable" "64-bit unavailable on this system"
+mcpe_client_display_available arm64 "${MCPE_GRAPHICS_BACKEND_RESOLVED:-none}" || have64=0
+mcpe_client_display_available armhf "${MCPE_GRAPHICS_BACKEND_RESOLVED:-none}" || have32=0
+if [ "$have64" = 1 ]; then ok "64-bit client available" "loader and binary present; execution/rendering not tested"
+elif [ "$have32" = 1 ]; then ok "32-bit client available" "loader and binary present; execution/rendering not tested"
 else bad "no usable client" "no matching loader for either shipped binary"; fi
 [ "$have64" = 0 ] && [ -f "$GAMEDIR/bin/mcpelauncher-client" ] &&
   warn "64-bit client cannot run here" "no aarch64 loader; an armeabi-v7a APK is required"
 
 # The library loader is the honest test of "can this binary start at all".
 client="$GAMEDIR/bin/mcpelauncher-client"
-[ "$have64" = 1 ] || client="$GAMEDIR/bin32/mcpelauncher-client"
-if command -v ldd >/dev/null 2>&1 && [ -f "$client" ]; then
-  unresolved="$(LD_LIBRARY_PATH="$GAMEDIR/libs.aarch64:${LD_LIBRARY_PATH:-}" \
-                ldd "$client" 2>/dev/null | sed -n 's/^[[:space:]]*\([^ ]*\) => not found/\1/p')"
+client_libs="$GAMEDIR/libs.aarch64"
+client_abi=arm64
+if [ "$have64" != 1 ]; then
+  client="$GAMEDIR/bin32/mcpelauncher-client"
+  client_abi=armhf
+  client_libs="/usr/local/lib/arm-linux-gnueabihf:/usr/lib/arm-linux-gnueabihf:/lib/arm-linux-gnueabihf:/usr/lib32:/lib32:/usr/lib:/lib:$GAMEDIR/lib32/armeabi-v7a:$GAMEDIR/lib32/optional"
+fi
+loader="$(mcpe_loader_path "$client_abi" 2>/dev/null)" || loader=""
+if [ -z "${MCPE_PROBE_ROOT:-}" ] && [ -x "$loader" ] && [ -f "$client" ]; then
+  # A 64-bit ldd can reject an armhf binary as "not dynamic" with no missing
+  # libraries in its output. Use the selected ABI's loader and check its status.
+  # --list resolves dependencies without running the client's entry point.
+  dependency_status=0
+  dependency_output="$(LD_LIBRARY_PATH="$client_libs:${LD_LIBRARY_PATH:-}" \
+                "$loader" --list "$client" 2>&1)" || dependency_status=$?
+  unresolved="$(printf '%s\n' "$dependency_output" | sed -n 's/^[[:space:]]*\([^ ]*\) => not found/\1/p')"
   # The 64-bit path runs inside the Weston runtime, which is mounted only at
   # launch and supplies the X11/EGL/Wayland stack. Those showing as missing
   # here is expected and not a fault -- the reference RG34XX-SP reports
@@ -126,15 +143,25 @@ if command -v ldd >/dev/null 2>&1 && [ -f "$client" ]; then
                  grep -Ec 'lib(X11|xcb|Xau|Xdmcp|EGL|GLESv|wayland|xkbcommon|gbm|drm)' || true)"
   other="$(printf '%s\n' "$unresolved" | grep -c . || true)"
   other=$((other - from_weston))
-  if [ "$other" -gt 0 ]; then
+  if [ "$dependency_status" != 0 ] && [ "$have64" != 1 ]; then
+    bad "client loader rejected dependencies" "$(printf '%s' "$dependency_output" | tr '\n' ' ' | cut -c1-600)"
+  elif [ "$dependency_status" != 0 ] && [ -z "$unresolved" ]; then
+    if printf '%s' "$dependency_output" | grep -Eq 'lib(X11|xcb|Xau|Xdmcp|EGL|GLESv|wayland|xkbcommon|gbm|drm)'; then
+      warn "display dependencies not checked" "the 64-bit runtime must resolve these at launch"
+    else
+      bad "client loader rejected dependencies" "$(printf '%s' "$dependency_output" | tr '\n' ' ' | cut -c1-600)"
+    fi
+  elif [ "$have64" != 1 ] && [ "$from_weston" -gt 0 ]; then
+    bad "client display libraries missing" "armhf uses host libraries, not Weston: $(printf '%s' "$unresolved" | tr '\n' ' ')"
+  elif [ "$other" -gt 0 ]; then
     bad "client libraries missing" "$(printf '%s' "$unresolved" | tr '\n' ' ')"
   elif [ "$from_weston" -gt 0 ]; then
-    ok "client libraries resolve" "display libraries come from the Weston runtime at launch"
+    warn "display dependencies not checked" "the 64-bit runtime must resolve these at launch"
   else
-    ok "client libraries resolve" ""
+    ok "client libraries resolve" "matching-ABI loader; rendering not tested"
   fi
 else
-  warn "cannot check client libraries" "ldd is unavailable"
+  warn "cannot check client libraries" "matching loader unavailable, or inventory fixture; execution not tested"
 fi
 
 # -------------------------------------------------------------------- runtime
@@ -183,11 +210,17 @@ fi
 
 # ------------------------------------------------------------------- controls
 head_ "controls"
-pads="$(grep -c 'Handlers=.*js[0-9]' /proc/bus/input/devices 2>/dev/null || echo 0)"
+pads="$(grep -c 'Handlers=.*js[0-9]' "${MCPE_PROBE_ROOT:-}/proc/bus/input/devices" 2>/dev/null)" || pads=0
 case "$pads" in
   0) warn "no gamepad detected" "the port maps controls per pad; check the device is not asleep" ;;
-  *) ok "gamepads detected" "$pads (run controller_diag.py for the mapping)" ;;
+  *) ok "gamepads discovered" "$pads (semantic controls still need controller_diag.py and game verification)" ;;
 esac
+if [ -n "${sdl_controllerconfig:-}${SDL_GAMECONTROLLERCONFIG:-}" ] ||
+   [ -s "${SDL_GAMECONTROLLERCONFIG_FILE:-}" ]; then
+  ok "SDL mapping available" "controller action and physical position not verified"
+else
+  warn "no inherited SDL mapping" "a direct self-test may lack the frontend/PortMaster launch environment"
+fi
 [ "${MCPE_TOUCH_COUNT:-0}" -gt 0 ] && ok "touch input" "${MCPE_TOUCH_COUNT} node(s)"
 
 # --------------------------------------------------------------------- storage
@@ -272,9 +305,9 @@ say "summary: $PASS ok, $WARN warnings, $FAIL failures"
 if [ "$FAIL" -gt 0 ]; then
   say "This device cannot run the port as configured. Include this report."
 elif [ "$WARN" -gt 0 ]; then
-  say "Playable, with the warnings above worth reporting if something misbehaves."
+  say "Inventory completed with warnings; rendering, controls and gameplay are not verified."
 else
-  say "Everything the port needs is present."
+  say "Discovered requirements are present; rendering, controls and gameplay are not verified."
 fi
 
 rm -f "$GAMEDIR/logs/selftest-host.env" 2>/dev/null

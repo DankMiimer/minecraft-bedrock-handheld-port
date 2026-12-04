@@ -1,0 +1,135 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 98ccf70..f6e9d84 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -14,7 +14,8 @@ add_library(gamewindow ${GAMEWINDOW_SOURCES})
+ target_include_directories(gamewindow PUBLIC include/)
+ 
+ if (GAMEWINDOW_SYSTEM STREQUAL "EGLUT")
+-    target_sources(gamewindow PRIVATE ${GAMEWINDOW_SOURCES_EGLUT} ${GAMEWINDOW_SOURCES_LINUX_GAMEPAD})
++    target_sources(gamewindow PRIVATE ${GAMEWINDOW_SOURCES_EGLUT} ${GAMEWINDOW_SOURCES_LINUX_GAMEPAD} src/sdl2_gamepad_input.cpp)
++    target_link_libraries(gamewindow PRIVATE ${CMAKE_DL_LIBS})
+     target_link_libraries(gamewindow PUBLIC eglut linux-gamepad)
+ elseif (GAMEWINDOW_SYSTEM STREQUAL "GLFW")
+     target_sources(gamewindow PRIVATE ${GAMEWINDOW_SOURCES_GLFW})
+diff --git a/src/window_eglut.cpp b/src/window_eglut.cpp
+index c68161a..4e2b3fd 100644
+--- a/src/window_eglut.cpp
++++ b/src/window_eglut.cpp
+@@ -106,7 +106,7 @@ void EGLUTWindow::show() {
+     currentWindow = this;
+     addWindowToGamepadManager();
+     if (std::getenv("GAMEWINDOW_EGLUT_FORCE_FOCUS"))
+-        LinuxGamepadJoystickManager::instance.onWindowFocused(this, true);
++        setGamepadFocus(true);
+ }
+ 
+ void EGLUTWindow::close() {
+@@ -174,7 +174,7 @@ void EGLUTWindow::_eglutIdleFunc() {
+     if (currentWindow == nullptr)
+         return;
+     if (std::getenv("GAMEWINDOW_EGLUT_FORCE_FOCUS"))
+-        LinuxGamepadJoystickManager::instance.onWindowFocused(currentWindow, true);
++        currentWindow->setGamepadFocus(true);
+     currentWindow->updateGamepad();
+     eglutPostRedisplay();
+ }
+@@ -384,7 +384,7 @@ void EGLUTWindow::_eglutPasteFunc(const char* str, int len) {
+ void EGLUTWindow::_eglutFocusFunc(int action) {
+     if (currentWindow == nullptr)
+         return;
+-    LinuxGamepadJoystickManager::instance.onWindowFocused(currentWindow, (action == EGLUT_FOCUSED));
++    currentWindow->setGamepadFocus(action == EGLUT_FOCUSED);
+ }
+ 
+ void EGLUTWindow::_eglutCloseWindowFunc() {
+diff --git a/src/window_with_linux_gamepad.cpp b/src/window_with_linux_gamepad.cpp
+index e89fe7e..de99094 100644
+--- a/src/window_with_linux_gamepad.cpp
++++ b/src/window_with_linux_gamepad.cpp
+@@ -1,18 +1,51 @@
+ #include "window_with_linux_gamepad.h"
+ #include "joystick_manager_linux_gamepad.h"
++#include "sdl2_gamepad_input.h"
++#include <cstdlib>
++#include <cstring>
++#include <stdexcept>
++
++static_assert((int)GamepadButtonId::A == Sdl2GamepadInput::A &&
++              (int)GamepadButtonId::DPAD_LEFT == Sdl2GamepadInput::DPAD_LEFT &&
++              (int)GamepadAxisId::LEFT_X == Sdl2GamepadInput::LEFT_X &&
++              (int)GamepadAxisId::RIGHT_TRIGGER == Sdl2GamepadInput::RIGHT_TRIGGER,
++              "SDL2 adapter and game-window gamepad IDs differ");
+ 
+ WindowWithLinuxJoystick::WindowWithLinuxJoystick(std::string const& title, int width, int height, GraphicsApi api) :
+         GameWindow(title, width, height, api) {
++    const char* backend = std::getenv("GAMEWINDOW_INPUT_BACKEND");
++    if (backend && std::strcmp(backend, "sdl2") == 0) {
++        Sdl2GamepadInput::Callbacks callbacks;
++        callbacks.connection = [this](int id, bool connected) { onGamepadState(id, connected); };
++        callbacks.button = [this](int id, int button, bool pressed) {
++            onGamepadButton(id, static_cast<GamepadButtonId>(button), pressed);
++        };
++        callbacks.axis = [this](int id, int axis, float value) {
++            onGamepadAxis(id, static_cast<GamepadAxisId>(axis), value);
++        };
++        sdlInput.reset(new Sdl2GamepadInput(std::move(callbacks)));
++    } else if (backend && *backend && std::strcmp(backend, "legacy") != 0) {
++        throw std::runtime_error("GAMEWINDOW_INPUT_BACKEND must be legacy or sdl2");
++    }
+ }
+ 
+ WindowWithLinuxJoystick::~WindowWithLinuxJoystick() {
+-    LinuxGamepadJoystickManager::instance.removeWindow(this);
++    if (!sdlInput) LinuxGamepadJoystickManager::instance.removeWindow(this);
+ }
+ 
+ void WindowWithLinuxJoystick::addWindowToGamepadManager() {
+-    LinuxGamepadJoystickManager::instance.addWindow(this);
++    if (sdlInput) {
++        std::string error;
++        if (!sdlInput->start(error)) throw std::runtime_error("SDL2 controller input: " + error);
++    } else LinuxGamepadJoystickManager::instance.addWindow(this);
+ }
+ 
+ void WindowWithLinuxJoystick::updateGamepad() {
+-    LinuxGamepadJoystickManager::instance.update(this);
+-}
+\ No newline at end of file
++    if (sdlInput) sdlInput->update();
++    else LinuxGamepadJoystickManager::instance.update(this);
++}
++
++void WindowWithLinuxJoystick::setGamepadFocus(bool focused) {
++    if (sdlInput) sdlInput->setFocused(focused);
++    else LinuxGamepadJoystickManager::instance.onWindowFocused(this, focused);
++}
+diff --git a/src/window_with_linux_gamepad.h b/src/window_with_linux_gamepad.h
+index 5563eda..a07c95d 100644
+--- a/src/window_with_linux_gamepad.h
++++ b/src/window_with_linux_gamepad.h
+@@ -1,11 +1,15 @@
+ #pragma once
+ 
+ #include <game_window.h>
++#include <memory>
++
++class Sdl2GamepadInput;
+ 
+ class WindowWithLinuxJoystick : public GameWindow {
+ 
+ private:
+     friend class LinuxGamepadJoystickManager;
++    std::unique_ptr<Sdl2GamepadInput> sdlInput;
+ 
+ public:
+     WindowWithLinuxJoystick(std::string const& title, int width, int height, GraphicsApi api);
+@@ -16,4 +20,6 @@ public:
+ 
+     void updateGamepad();
+ 
+-};
+\ No newline at end of file
++    void setGamepadFocus(bool focused);
++
++};

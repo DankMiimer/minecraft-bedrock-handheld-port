@@ -21,6 +21,7 @@ python3 -m py_compile \
   bottomscreen/release/prepare_resources.py \
   bottomscreen/device/osk_supervisor.py \
   scripts/build_releases.py tools/mcbedrock-get/package_release.py \
+  scripts/build_portmaster_package.py scripts/check_client_requirements.py \
   tools/mcbedrock-get/mcbedrock_get.py tools/mcbedrock-get/signin.py \
   tools/mcbedrock-get/wsl_backend.py tests/test_apkmeta.py tests/test_downloader.py \
   tests/test_prepare_resources.py tests/test_release_builder.py tests/test_docs.py \
@@ -38,6 +39,11 @@ bash tests/test_selftest_runs.sh
 bash tests/test_launcher_early_exit.sh
 bash tests/test_message_reaches_player.sh
 bash tests/test_abi.sh
+bash tests/test_controls.sh
+bash tests/test_graphics.sh
+bash tests/test_sdl2_input.sh
+bash tests/test_frame_metrics.sh
+bash tests/test_sdl_launch.sh
 bash tests/test_failsafe_apply.sh
 bash tests/test_audio.sh
 bash tests/test_message.sh
@@ -45,6 +51,8 @@ bash tests/test_redaction.sh
 bash tests/test_watchdog.sh
 bash tests/test_update.sh
 python3 tests/test_apkmeta.py
+python3 tests/test_capability_report.py
+python3 tests/test_frame_summary.py
 python3 tests/test_downloader.py
 python3 tests/test_downloader_policy.py
 python3 scripts/check_downloader_policy.py
@@ -53,6 +61,7 @@ python3 tests/test_failsafe.py
 python3 tests/test_failsafes.py
 python3 tests/test_prepare_resources.py
 python3 tests/test_screenshot_watch.py
+python3 tests/test_handheld_ui.py
 python3 -m unittest discover -s tools/mcbedrock-get/tests -p 'test_*.py' -v
 python3 tests/test_docs.py
 python3 tests/test_portability_contracts.py

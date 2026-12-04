@@ -1,0 +1,7 @@
+{
+  "namespace": "host_options",
+
+  "host_main_button": { "size": ["100%c", 54] },
+  "host_image_panel": { "size": [34, 34] },
+  "host_image_panel/host_image": { "font_scale_factor": 2 }
+}

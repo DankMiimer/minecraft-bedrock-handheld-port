@@ -195,11 +195,16 @@ static void mcpe_telemetry_observe_peer(const struct sockaddr* addr)
         "                    fmodHostLib,"
         " MCPE_TELEMETRY_FMOD_LISTENER_SYM));\n")
 
-    # 5) fake_egl.cpp: frame metrics -> telemetry (works with CSV off)
+    # 5) frame_metrics.h + fake_egl.cpp: frame metrics -> telemetry (works with CSV off)
     patch(
-        "mcpelauncher-client/src/fake_egl.cpp",
-        "        if(!file)\n"
-        "            return;\n",
+        "mcpelauncher-client/src/frame_metrics.h",
+        "#include <sys/resource.h>\n",
+        "#include <sys/resource.h>\n"
+        '#include "telemetry/telemetry_writer.h"\n',
+        must_contain_if_applied="telemetry_writer.h")
+    patch(
+        "mcpelauncher-client/src/frame_metrics.h",
+        "        if (!file) return;\n",
         "        {\n"
         "            auto frameUs = std::chrono::duration_cast<\n"
         "                std::chrono::microseconds>(frameStart -"
@@ -211,11 +216,12 @@ static void mcpe_telemetry_observe_peer(const struct sockaddr* addr)
         "                mcpe_telemetry_frame((float)frameUs / 1000.0f,\n"
         "                                     (float)swapUs / 1000.0f);\n"
         "        }\n"
-        "        if(!file) {\n"
+        "        if (!file) {\n"
         "            previousFrame = frameStart;\n"
-        "            frame++;\n"
+        "            ++frame;\n"
         "            return;\n"
-        "        }\n")
+        "        }\n",
+        must_contain_if_applied="mcpe_telemetry_frame")
     patch(
         "mcpelauncher-client/src/fake_egl.cpp",
         '#include "fake_egl.h"\n',

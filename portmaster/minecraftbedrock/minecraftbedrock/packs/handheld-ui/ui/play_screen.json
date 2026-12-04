@@ -1,0 +1,114 @@
+{
+  "namespace": "play",
+
+  "common_play_screen_panel": { "size": ["83.4375%", "100% - 4px"] },
+  "tab_navigation_panel_layout": { "size": ["100%", 60] },
+  "common_tab_content_panel_type": { "size": ["100%", "100%-56px"] },
+
+  "common_navigation_tab_content/padding_0": { "size": [4, "100%"] },
+  "common_navigation_tab_content/padding_1": { "size": [4, "100%"] },
+  "friends_navigation_tab_content/padding": { "size": [4, "100%"] },
+  "friends_navigation_tab_content/icon_section_nobounce/icon": { "offset": [0, -6] },
+  "friends_navigation_tab_content/icon_section_nobounce_2/icon": { "offset": [-10, 4] },
+  "friends_navigation_tab_content/icon_section_notification/icon1": { "size": [40, 40], "offset": [-1, -2] },
+  "friends_navigation_tab_content/icon_section_notification/icon2": { "size": [40, 40], "offset": [-1, -2] },
+
+  "worlds_icon": { "size": [32, 34] },
+  "friends_icon_1": { "size": [20, 20] },
+  "friends_icon_2": { "size": [20, 20] },
+  "server_tab_icon": { "size": [30, 30] },
+
+  "tab_text_stack_panel/padding": { "size": ["100%", 2] },
+  "tab_text_stack_panel/text_section/text": { "font_scale_factor": 2, "offset": [-2, 0] },
+  "tab_text_stack_panel/count_section/count_background_image": {
+    "size": ["100%c + 6px", "100%c"],
+    "offset": [-2, -2]
+  },
+  "tab_text_stack_panel/count_section/count_background_image/count": {
+    "font_scale_factor": 2,
+    "offset": [2, 2]
+  },
+
+  "close_navigation_tab/x_image": {
+    "size": [42, 42],
+    "offset": [0, -2],
+    "$close_button_panel_size": [30, 30]
+  },
+
+  "worlds_stack_panel/padding_0": { "size": ["100%", 4] },
+  "worlds_stack_panel/header_button": { "size": ["100%", "100%c + 8px"] },
+  "worlds_stack_panel/header_button/buttons": { "size": ["100%", 60] },
+  "create_new_world_button": {
+    "$button_font_scale_factor": 2,
+    "$button_text_max_size": ["100%", 20]
+  },
+
+  "world_list_label_panel": { "size": ["100%", "100%c"] },
+  "world_list_label_panel/list_label": {
+    "size": ["100% - 2px", "default"],
+    "offset": [2, 0],
+    "font_scale_factor": 2
+  },
+  "world_list_label_with_color_panel": { "size": ["100%", 20] },
+  "world_list_label_with_color_panel/colored_square_sizer/colored_square": { "size": ["100%y", "100% - 8px"] },
+  "world_list_label_with_color_panel/padding": { "size": [8, "100%"] },
+  "world_list_label_with_color_panel/list_label": {
+    "offset": [2, 0],
+    "font_scale_factor": 2
+  },
+
+  "sign_in_to_view_realms_button": { "size": ["100%", 58] },
+  "realms_chevron": { "size": [46, 56] },
+  "realms_icon": { "size": [22, 28] },
+  "realms_sign_in_prompt_label": { "font_scale_factor": 2 },
+  "worlds_stack_panel/realms_panel/padding_1": { "size": ["100%", 8] },
+
+  "local_world_item": { "size": ["100%", 58] },
+  "local_world_text_panel/text_indent": {
+    "size": ["100% - 8px", "100% - 8px"],
+    "offset": [2, 0]
+  },
+  "local_world_text_panel/text_indent/top_side/local_world_name": {
+    "size": ["fill", 20],
+    "font_scale_factor": 2
+  },
+  "local_world_text_panel/text_indent/top_side/local_world_date": {
+    "size": ["default", 20],
+    "font_scale_factor": 2
+  },
+  "local_world_text_panel/text_indent/bottom_side": { "offset": [-4, 2] },
+  "local_world_text_panel/text_indent/bottom_side/pad": { "size": [6, "100%"] },
+  "local_world_text_panel/text_indent/bottom_side/local_world_game_mode": {
+    "size": ["fill", 20],
+    "font_scale_factor": 2
+  },
+  "local_world_text_panel/text_indent/bottom_side/local_world_connected_storage": { "size": [32, 16] },
+  "local_world_text_panel/text_indent/bottom_side/local_world_filesize": {
+    "size": ["default", 20],
+    "font_scale_factor": 2
+  },
+  "world_lock": { "size": [16, 16] },
+  "local_world_lock_panel/lock": { "offset": [0, 2] },
+
+  "handheld_edit_icon@play.edit_icon": { "size": [44, 32] },
+  "local_world_edit_button": { "$button_content": "play.handheld_edit_icon" },
+
+  "worlds_stack_panel/legacy_worlds_button/sync_legacy_worlds_button_panel": { "size": ["100%", "100%c + 8px"] },
+  "worlds_stack_panel/legacy_worlds_button/sync_legacy_worlds_button_panel/button": { "size": ["100%", 60] },
+  "sync_legacy_worlds_button": {
+    "$button_font_scale_factor": 2,
+    "$button_text_max_size": ["100%", 20]
+  },
+  "label_content_template/label_panel/label_panel_layout/label": { "font_scale_factor": 2 },
+  "information_panel/background/label_panel_layout": { "size": ["100%-16px", "100%c + 16px"] },
+  "information_panel/background/label_panel_layout/label": { "font_scale_factor": 2 },
+  "no_local_worlds_switch_setting/bg/no_local_worlds_get_help": { "offset": [0, 4] },
+  "no_local_worlds_switch_setting/bg/no_local_worlds_switch_setting": { "offset": [0, 4] },
+  "no_local_worlds_launch_help": {
+    "size": ["100%", 60],
+    "$button_font_scale_factor": 2,
+    "$button_text_max_size": ["100%", 20]
+  },
+  "worlds_stack_panel/loading_legacy_worlds_panel_padding": { "size": ["100%", 8] },
+  "worlds_stack_panel/pad_hack_panel": { "size": ["100%", 6] }
+}

@@ -57,6 +57,27 @@ def test_a_clean_device_stays_on_the_tuned_profile():
     assert plan(game)["MCPE_FAILSAFE_RUNG"] == "0"
 
 
+def test_a_repaired_client_gets_its_own_startup_history():
+    game = fresh()
+    manifest = game / "bin32/mcpelauncher-client.buildinfo.json"
+    manifest.parent.mkdir()
+    manifest.write_text(json.dumps({"sha256": "a" * 64}))
+    first = plan(game)
+    first_key = first["MCPE_FAILSAFE_KEY"]
+    call("record", game, first_key, 0, 6, 4, 120)
+    assert plan(game)["MCPE_FAILSAFE_RUNG"] == "1"
+    manifest.write_text(json.dumps({"sha256": "b" * 64}))
+    repaired = plan(game)
+    assert repaired["MCPE_FAILSAFE_RUNG"] == "0"
+    assert repaired["MCPE_FAILSAFE_KEY"] != first_key
+    assert failsafe_state.load_state(game)["entries"][first_key]["floor"] == 1
+    # Record with the key frozen at launch even if files were updated while
+    # this process was running; do not attribute the session to another build.
+    manifest.write_text(json.dumps({"sha256": "c" * 64}))
+    call("record", game, repaired["MCPE_FAILSAFE_KEY"], 0, 0, 900, 120)
+    assert failsafe_state.load_state(game)["entries"][repaired["MCPE_FAILSAFE_KEY"]]["last_outcome"] == "success"
+
+
 def test_an_observed_startup_failure_escalates_and_sets_a_floor():
     game = fresh()
     plan(game)

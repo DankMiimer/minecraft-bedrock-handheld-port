@@ -1,0 +1,33 @@
+{
+  "namespace": "world_section",
+  "server_settings_button": {
+    "$glyph_size": [
+      42,
+      28
+    ]
+  },
+  "game_button": {
+    "$glyph_size": [
+      42,
+      28
+    ]
+  },
+  "multiplayer_button": {
+    "$glyph_size": [
+      44,
+      24
+    ]
+  },
+  "edu_cloud_button": {
+    "$glyph_size": [
+      40,
+      28
+    ]
+  },
+  "debug_button": {
+    "$glyph_size": [
+      30,
+      30
+    ]
+  }
+}

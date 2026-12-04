@@ -1,0 +1,188 @@
+{
+  "namespace": "chest",
+  "chest_label": {
+    "offset": [
+      14,
+      -16
+    ],
+    "font_scale_factor": 2,
+    "max_size": [
+      "100% - 60px",
+      40
+    ]
+  },
+  "small_chest_grid": {
+    "size": [
+      324,
+      108
+    ]
+  },
+  "large_chest_grid": {
+    "size": [
+      324,
+      216
+    ]
+  },
+  "small_chest_panel_top_half": {
+    "offset": [
+      0,
+      24
+    ]
+  },
+  "small_chest_panel_top_half/small_chest_grid": {
+    "offset": [
+      14,
+      30
+    ]
+  },
+  "large_chest_panel_top_half": {
+    "size": [
+      "100%",
+      264
+    ],
+    "offset": [
+      0,
+      22
+    ]
+  },
+  "large_chest_panel_top_half/large_chest_grid": {
+    "offset": [
+      14,
+      32
+    ]
+  },
+  "large_chest_panel/root_panel": {
+    "size": [
+      352,
+      452
+    ],
+    "$hh_classic_slot_size": [
+      36,
+      36
+    ],
+    "$cell_image_size": [
+      36,
+      36
+    ],
+    "$item_renderer_panel_size": [
+      36,
+      36
+    ],
+    "$item_renderer_size": [
+      32,
+      32
+    ],
+    "$durability_bar_size": [
+      24,
+      2
+    ],
+    "$durability_bar_offset": [
+      0,
+      10
+    ],
+    "$hh_classic_text_scale": 2,
+    "$hh_classic_hotbar_size": [
+      324,
+      36
+    ],
+    "$hh_classic_hotbar_offset": [
+      0,
+      -10
+    ],
+    "$hh_classic_inventory_panel_size": [
+      176,
+      166
+    ],
+    "$hh_classic_inventory_grid_size": [
+      324,
+      108
+    ],
+    "$hh_classic_inventory_grid_offset": [
+      0,
+      -52
+    ],
+    "$hh_classic_close_size": [
+      42,
+      42
+    ],
+    "$close_button_panel_size": [
+      30,
+      30
+    ],
+    "$hh_classic_inventory_section_size": [
+      "100%",
+      186
+    ],
+    "$hh_classic_inventory_label_offset": [
+      14,
+      6
+    ]
+  },
+  "small_chest_panel/root_panel": {
+    "size": [
+      352,
+      344
+    ],
+    "$hh_classic_slot_size": [
+      36,
+      36
+    ],
+    "$cell_image_size": [
+      36,
+      36
+    ],
+    "$item_renderer_panel_size": [
+      36,
+      36
+    ],
+    "$item_renderer_size": [
+      32,
+      32
+    ],
+    "$durability_bar_size": [
+      24,
+      2
+    ],
+    "$durability_bar_offset": [
+      0,
+      10
+    ],
+    "$hh_classic_text_scale": 2,
+    "$hh_classic_hotbar_size": [
+      324,
+      36
+    ],
+    "$hh_classic_hotbar_offset": [
+      0,
+      -10
+    ],
+    "$hh_classic_inventory_panel_size": [
+      176,
+      166
+    ],
+    "$hh_classic_inventory_grid_size": [
+      324,
+      108
+    ],
+    "$hh_classic_inventory_grid_offset": [
+      0,
+      -52
+    ],
+    "$hh_classic_close_size": [
+      42,
+      42
+    ],
+    "$close_button_panel_size": [
+      30,
+      30
+    ],
+    "$hh_classic_inventory_section_size": [
+      "100%",
+      186
+    ],
+    "$hh_classic_inventory_label_offset": [
+      14,
+      6
+    ]
+  }
+}

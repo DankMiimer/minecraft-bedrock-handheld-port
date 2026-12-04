@@ -22,11 +22,15 @@ RUN rm -f /etc/apt/sources.list.d/debian.sources && printf '%s\n' \
       libxinerama-dev:armhf libegl1-mesa-dev:armhf libgles2-mesa-dev:armhf \
       libudev-dev:armhf libevdev-dev:armhf libuv1-dev:armhf libzip-dev:armhf \
       libprotobuf-dev:armhf libopenal-dev:armhf libpulse-dev:armhf libasound2-dev:armhf \
-      libwayland-dev:armhf libxkbcommon-dev:armhf libdrm-dev:armhf libgbm-dev:armhf && \
+      libwayland-dev:armhf libxkbcommon-dev:armhf libdrm-dev:armhf libgbm-dev:armhf \
+      libwayland-dev:arm64 libxkbcommon-dev:arm64 libdrm-dev:arm64 libgbm-dev:arm64 && \
     rm -rf /var/lib/apt/lists/*
 ARG TARGET_ARCH
 ARG EDITION
+ARG CLIENT_GAMEWINDOW_SYSTEM
+ENV CLIENT_GAMEWINDOW_SYSTEM=${CLIENT_GAMEWINDOW_SYSTEM}
 COPY source_release /patches
+COPY build/clients/Dockerfile build/clients/Dockerfile.armhf-buster build/clients/build-in-container.sh /recipes/
 COPY bottomscreen/telemetry /telemetry
 COPY build/clients/build-in-container.sh /usr/local/bin/build-client
 RUN chmod 0755 /usr/local/bin/build-client && build-client "$TARGET_ARCH" "$EDITION"

@@ -1,0 +1,21 @@
+{
+  "namespace": "controls_section",
+  "keyboard_and_mouse_button": {
+    "$glyph_size": [
+      38,
+      18
+    ]
+  },
+  "controller_button": {
+    "$glyph_size": [
+      42,
+      28
+    ]
+  },
+  "touch_button": {
+    "$glyph_size": [
+      40,
+      28
+    ]
+  }
+}

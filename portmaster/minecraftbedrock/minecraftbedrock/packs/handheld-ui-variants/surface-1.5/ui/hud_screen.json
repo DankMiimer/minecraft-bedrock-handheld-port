@@ -1,0 +1,72 @@
+{
+  "namespace": "hud",
+  "root_panel": {
+    "$xp_control_offset|default": [0, -26]
+  },
+  "gui_hotbar_grid_item": { "size": [40, 44] },
+  "gui_hotbar_grid_item/hotbar_parent": { "size": [36, 36] },
+  "gui_hotbar_grid_item/hotbar_parent/item_icon": { "size": [32, 32] },
+  "gui_hotbar_grid_item/hotbar_parent/item_count": { "font_scale_factor": 2 },
+  "gui_hotbar_grid_item/hotbar_parent/item_dura": {
+    "$durability_bar_size": [24, 2],
+    "$durability_bar_offset": [0, 10]
+  },
+  "gui_hotbar_grid_item/hotbar_parent/item_store": {
+    "size": [24, 2],
+    "offset": [0, 10]
+  },
+  "gui_hotbar_grid_item/hotbar_parent/container_item_lock_overlay": { "size": [32, 32] },
+  "hotbar_renderer": { "$hotbar_renderer_size|default": [40, 44] },
+  "cooldown_renderer": { "size": [40, 44] },
+  "hotbar_slot_selected_image": { "size": [48, 48] },
+  "hotbar_panel": { "size": ["100%c", 44] },
+  "hotbar_start_cap": { "$cap_size|default": [2, 44] },
+  "hotbar_end_cap": { "$cap_size|default": [2, 44] },
+  "hotbar_elipses_panel_right_content": { "size": [40, 44] },
+  "hotbar_elipses_panel_left_content": { "size": [40, 44] },
+  "exp_progress_bar_and_hotbar": { "size": ["100%c", 62] },
+  "exp_progress_bar_and_hotbar/resizing_xp_bar_with_hotbar": { "size": ["100%c", 10] },
+  "exp_progress_bar_and_hotbar/resizing_xp_bar_with_hotbar/empty_progress_bar": { "size": ["100%c", 10] },
+  "exp_progress_bar_and_hotbar/resizing_xp_bar_with_hotbar/empty_progress_bar/full_progress_bar": {
+    "size": ["100%c + 10px", 10]
+  },
+  "exp_progress_bar_and_hotbar/resizing_xp_bar_with_hotbar/empty_progress_bar/full_progress_bar/progress_bar_nub": {
+    "size": ["100%c - 10px", 10],
+    "max_size": [380, 10]
+  },
+  "exp_progress_bar_and_hotbar/resizing_xp_bar_with_hotbar/empty_progress_bar/full_progress_bar/progress_bar_nub/horse_jump_rend": {
+    "size": ["100%c", 10]
+  },
+  "exp_progress_bar_and_hotbar/resizing_xp_bar_with_hotbar/empty_progress_bar/full_progress_bar/progress_bar_nub/horse_jump_rend/dash_rend": {
+    "size": ["100%c", 10]
+  },
+  "exp_progress_bar_and_hotbar/resizing_xp_bar_with_hotbar/empty_progress_bar/full_progress_bar/progress_bar_nub/horse_jump_rend/dash_rend/hotbar": {
+    "offset": [4, 32]
+  },
+  "exp_progress_bar_and_hotbar/resizing_hotbar_no_xp_bar": { "size": ["100%c", 10] },
+  "exp_progress_bar_and_hotbar/resizing_hotbar_no_xp_bar/horse_jump_rend": { "size": ["100%c", 10] },
+  "exp_progress_bar_and_hotbar/resizing_hotbar_no_xp_bar/horse_jump_rend/dash_rend": { "size": ["100%c", 10] },
+  "exp_progress_bar_and_hotbar/resizing_hotbar_no_xp_bar/horse_jump_rend/dash_rend/hotbar": {
+    "offset": [4, 32]
+  },
+  "exp_progress_bar_and_hotbar/item_text_factory": { "size": [200, 20] },
+  "progress_text_label": { "font_scale_factor": 2 },
+
+  "centered_gui_elements_at_bottom_middle": { "size": [360, 100] },
+  "centered_gui_elements_at_bottom_middle/heart_rend": { "offset": [-2, -80] },
+  "centered_gui_elements_at_bottom_middle/armor_rend": { "offset": [-2, -80] },
+  "centered_gui_elements_at_bottom_middle/hunger_rend": { "offset": [360, -80] },
+  "centered_gui_elements_at_bottom_middle/bubbles_rend_0": { "offset": [360, -100] },
+  "centered_gui_elements_at_bottom_middle/bubbles_rend_1": { "offset": [360, -100] },
+  "centered_gui_elements_at_bottom_middle/horse_heart_rend_0": { "offset": [360, -112] },
+  "centered_gui_elements_at_bottom_middle/horse_heart_rend_1": { "offset": [360, -100] },
+
+  "centered_gui_elements_at_bottom_middle_touch": { "size": [400, 100] },
+  "centered_gui_elements_at_bottom_middle_touch/heart_rend": { "offset": [-2, -80] },
+  "centered_gui_elements_at_bottom_middle_touch/armor_rend": { "offset": [-2, -80] },
+  "centered_gui_elements_at_bottom_middle_touch/hunger_rend": { "offset": [400, -80] },
+  "centered_gui_elements_at_bottom_middle_touch/bubbles_rend_0": { "offset": [400, -100] },
+  "centered_gui_elements_at_bottom_middle_touch/bubbles_rend_1": { "offset": [400, -100] },
+  "centered_gui_elements_at_bottom_middle_touch/horse_heart_rend_0": { "offset": [400, -112] },
+  "centered_gui_elements_at_bottom_middle_touch/horse_heart_rend_1": { "offset": [400, -100] }
+}

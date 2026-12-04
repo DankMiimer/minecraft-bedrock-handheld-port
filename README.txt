@@ -6,7 +6,12 @@ Current end-user instructions are in README.md.
 This repository builds two products from one shared, versioned core:
 
 * minecraftbedrock-standard-vX.Y.Z.zip
-  Lightweight single-screen PortMaster package for arm64 and armhf.
+  Lightweight single-screen PortMaster package for arm64 and armhf (under
+  13 MiB), with unified Bedrock + Horizon menu orchestration.
+* horizon-aarch64-vX.Y.Z.zip
+  Optional arm64 Horizon (Rust Edition, Java 26.3) runtime package, indexed
+  as edition horizon.aarch64 for in-menu Wi-Fi installation/updates or manual
+  extraction. Contains no Mojang game assets or worlds.
 * minecraftbedrock-rgds-vX.Y.Z.zip
   Separate arm64 RGDS dual-screen package, shipped as EXPERIMENTAL. The
   second-screen companion is early development with one reference device
@@ -22,6 +27,7 @@ Canonical source
 ----------------
 
 * portmaster/minecraftbedrock/       shared launcher and standard package
+* portmaster/horizon/                cross-CFW Horizon (Rust Edition) overlay
 * bottomscreen/release/              stable RGDS-only release overlay
 * bottomscreen/{bottomd,bedrockmap,telemetry}/
                                      RGDS companion source

@@ -1,0 +1,73 @@
+{
+  "namespace": "start",
+  "main_buttons_panel": {
+    "size": [300, "100%c"]
+  },
+  "main_buttons_panel_new_player_flow": {
+    "size": [300, "100%c"]
+  },
+  "stacked_row": {
+    "size": ["100%", 64]
+  },
+  "main_button": {
+    "$button_font_scale_factor": 2,
+    "$button_text_max_size": ["100%", 20]
+  },
+  "main_button_dark": {
+    "$button_font_scale_factor": 2,
+    "$button_text_max_size": ["100%", 20]
+  },
+  "main_content_button": {
+    "$button_font_scale_factor": 2,
+    "$button_text_max_size": ["100%", 20]
+  },
+  "store_button_content/button_label": {
+    "$button_font_scale_factor": 2,
+    "$button_text_max_size": ["100%", 20]
+  },
+  "upper_online_buttons_panel/stacked_column/xbl_btn": {
+    "size": [168, 40],
+    "max_size": ["95%", 40]
+  },
+  "xbl_signin_button": {
+    "size": ["100%c", 40],
+    "$button_font_scale_factor": 2,
+    "$button_text_size": ["default", 20],
+    "$button_text_max_size": [160, 20],
+    "$new_ui_label_offset": [3, 7]
+  },
+  "lower_online_buttons_panel/stacked_column": {
+    "size": ["100%", 40]
+  },
+  "lower_online_buttons_panel/stacked_column/profile_btn": {
+    "size": ["100%c", 40]
+  },
+  "profile_button_content": {
+    "size": ["100%c", 40]
+  },
+  "profile_button_content/gamerpic_offset_wrapper": {
+    "size": ["100%c", "100%"]
+  },
+  "profile_button_content/vertically_central_text/top_padding": {
+    "size": [0, 7]
+  },
+  "profile_button_content/vertically_central_text/profile_button_label": {
+    "$button_font_scale_factor": 2
+  },
+  "skin_or_profile_panel": {
+    "size": ["100%", 40]
+  },
+  "dressing_room_button": {
+    "size": ["100%c", 40],
+    "$button_font_scale_factor": 2,
+    "$button_text_size": ["default", 20],
+    "$button_text_max_size": ["100%c", 20],
+    "$new_ui_label_offset": [3, 7]
+  },
+  "skin_panel": {
+    "offset": [0, "-7% - 4px"]
+  },
+  "skin_viewer_panel": {
+    "offset": [0, -32]
+  }
+}
